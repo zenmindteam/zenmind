@@ -152,14 +152,14 @@ export default function App() {
   const isDashboard = adminAuthed || therapistAuthed || authed || activeFooterPage !== null;
 
   useEffect(() => {
-    if (!isDashboard) {
-      document.documentElement.classList.remove('dark');
-    } else {
-      const theme = localStorage.getItem('theme');
-      const isDarkMode = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      if (isDarkMode) document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
-    }
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+    document.body.classList.remove('dark');
+    document.body.classList.add('light');
+    try {
+      localStorage.setItem('theme', 'light');
+      localStorage.removeItem('dark');
+    } catch {}
   }, [isDashboard]);
 
   useEffect(() => {

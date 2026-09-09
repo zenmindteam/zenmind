@@ -27,10 +27,12 @@ export async function apiFetch<T>(
   let attempt = 0;
   while (true) {
     const controller = new AbortController();
-    const t = window.setTimeout(
-      () => controller.abort(new Error(`Request timed out after ${timeoutMs}ms`)),
-      timeoutMs
-    );
+    const t = timeoutMs && timeoutMs > 0
+      ? window.setTimeout(
+          () => controller.abort(new Error(`Request timed out after ${timeoutMs}ms`)),
+          timeoutMs
+        )
+      : null;
 
     const reqHeaders: HeadersInit = { ...headers };
     if (!isFormData) {
@@ -45,7 +47,7 @@ export async function apiFetch<T>(
         headers: reqHeaders,
       });
 
-      window.clearTimeout(t);
+      if (t) window.clearTimeout(t);
       const text = await res.text();
       let json: any = {};
       try {

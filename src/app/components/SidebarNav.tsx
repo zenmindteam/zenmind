@@ -19,6 +19,8 @@ import {
   Sparkles,
   FolderHeart,
   Plus,
+  CheckSquare,
+  Flame,
 } from 'lucide-react';
 
 const NAV_GROUPS = [
@@ -38,6 +40,8 @@ const NAV_GROUPS = [
       { key: 'progress', label: 'My Progress', icon: <BarChart2 className="w-4 h-4 flex-shrink-0" /> },
       { key: 'journal', label: 'Mood Journal', icon: <BookHeart className="w-4 h-4 flex-shrink-0" /> },
       { key: 'goals', label: 'My Goals', icon: <Target className="w-4 h-4 flex-shrink-0" /> },
+      { key: 'cadence', label: 'Cadence Tasks', icon: <CheckSquare className="w-4 h-4 flex-shrink-0" /> },
+      { key: 'pulse', label: 'Pulse Habits', icon: <Flame className="w-4 h-4 flex-shrink-0" /> },
     ],
   },
   {
@@ -124,6 +128,20 @@ export default function SidebarNav({ tab, navigateToTab, collapsed, setCollapsed
             >
               <Stethoscope className="w-4 h-4 text-[#0d5d3a]" />
               <span>Book Therapy Session</span>
+            </button>
+            <button
+              onClick={() => { navigateToTab('cadence'); setShowQuickMenu(false); }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-[#0d5d3a] hover:bg-[#f0fbf4] rounded-xl transition"
+            >
+              <CheckSquare className="w-4 h-4 text-[#10b981]" />
+              <span>Cadence Tasks</span>
+            </button>
+            <button
+              onClick={() => { navigateToTab('pulse'); setShowQuickMenu(false); }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-[#0d5d3a] hover:bg-[#fef3c7] rounded-xl transition"
+            >
+              <Flame className="w-4 h-4 text-[#d97706]" />
+              <span>Pulse Habits</span>
             </button>
           </div>
         )}

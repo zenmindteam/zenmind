@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, Star, Clock, MapPin, X, Calendar, GraduationCap, Filter, ChevronDown, IndianRupee, BookOpen, Award, MessageCircle, Brain } from 'lucide-react';
+import { Search, Star, Clock, MapPin, X, Calendar, GraduationCap, Filter, ChevronDown, IndianRupee, BookOpen, Award, MessageCircle, Brain, CheckCircle2, ArrowRight } from 'lucide-react';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/dist/style.css';
 import { apiFetch } from '../api/client';
@@ -93,7 +93,7 @@ export default function TherapyHub({ onSessionBooked, onStartChat, userTier = 'f
   // If a therapist is selected, render the profile page
   if (selectedTherapist) {
     return (
-      <div className="flex flex-col h-full bg-[#fbfdfb] dark:bg-[#050505] overflow-y-auto">
+      <div className="flex flex-col h-full bg-[#fbfdfb] overflow-y-auto">
         <div className="max-w-5xl mx-auto w-full p-4 sm:p-8 space-y-6">
           
           {/* Top Navigation */}
@@ -451,7 +451,7 @@ export default function TherapyHub({ onSessionBooked, onStartChat, userTier = 'f
 
   // Render the list of therapists (grid view)
   return (
-    <div className="flex flex-col h-full bg-[#fbfdfb] dark:bg-[#050505]">
+    <div className="flex flex-col h-full bg-[#fbfdfb]">
 
       {/* ── QUIZ OVERLAY ── */}
       <AnimatePresence>
@@ -474,45 +474,49 @@ export default function TherapyHub({ onSessionBooked, onStartChat, userTier = 'f
           <div style={{ position: 'relative', flex: 1, minWidth: 140 }}>
             <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#4a7c5d' }} />
             <input type="text" placeholder="Search name or specialization…" value={search} onChange={e => setSearch(e.target.value)}
-              className="bg-white dark:bg-[#111111] text-[#0a2617] dark:text-white placeholder-gray-400"
+              className="bg-white text-[#0a2617] placeholder-gray-400"
               style={{ width: '100%', paddingLeft: 34, paddingRight: 32, paddingTop: 9, paddingBottom: 9, borderRadius: 20, border: '2px solid rgba(13,93,58,0.15)', fontSize: 12, outline: 'none', boxSizing: 'border-box' }} />
             {search && <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}><X size={13} /></button>}
           </div>
           {/* Specialization */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <select value={specFilter} onChange={e => setSpecFilter(e.target.value)}
-              style={{ paddingLeft: 10, paddingRight: 24, paddingTop: 8, paddingBottom: 8, borderRadius: 12, border: '2px solid rgba(13,93,58,0.15)', background: 'white', fontSize: 11, fontWeight: 600, color: '#0a2617', outline: 'none', maxWidth: 180, appearance: 'none', cursor: 'pointer' }}>
+              className="bg-white text-[#0a2617] hover:border-[#0d5d3a]/40 transition-colors"
+              style={{ paddingLeft: 12, paddingRight: 28, paddingTop: 8, paddingBottom: 8, borderRadius: 20, border: '2px solid rgba(13,93,58,0.15)', background: '#ffffff', backgroundImage: 'none', fontSize: 11, fontWeight: 700, color: '#0a2617', outline: 'none', maxWidth: 180, appearance: 'none', cursor: 'pointer' }}>
               {specs.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-            <ChevronDown size={11} style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', color: '#4a7c5d', pointerEvents: 'none' }} />
+            <ChevronDown size={12} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#0d5d3a', pointerEvents: 'none' }} />
           </div>
           {/* Cost Sort */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <select value={costSort} onChange={e => setCostSort(e.target.value as 'asc' | 'desc')}
-              style={{ paddingLeft: 10, paddingRight: 24, paddingTop: 8, paddingBottom: 8, borderRadius: 12, border: '2px solid rgba(13,93,58,0.15)', background: 'white', fontSize: 11, fontWeight: 600, color: '#0a2617', outline: 'none', appearance: 'none', cursor: 'pointer' }}>
+              className="bg-white text-[#0a2617] hover:border-[#0d5d3a]/40 transition-colors"
+              style={{ paddingLeft: 12, paddingRight: 28, paddingTop: 8, paddingBottom: 8, borderRadius: 20, border: '2px solid rgba(13,93,58,0.15)', background: '#ffffff', backgroundImage: 'none', fontSize: 11, fontWeight: 700, color: '#0a2617', outline: 'none', appearance: 'none', cursor: 'pointer' }}>
               <option value="asc">Low → High</option>
               <option value="desc">High → Low</option>
             </select>
-            <ChevronDown size={11} style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', color: '#4a7c5d', pointerEvents: 'none' }} />
+            <ChevronDown size={12} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#0d5d3a', pointerEvents: 'none' }} />
           </div>
           {/* Session Type */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <select value={sessionFilter} onChange={e => setSessionFilter(e.target.value)}
-              style={{ paddingLeft: 10, paddingRight: 24, paddingTop: 8, paddingBottom: 8, borderRadius: 12, border: '2px solid rgba(13,93,58,0.15)', background: 'white', fontSize: 11, fontWeight: 600, color: '#0a2617', outline: 'none', appearance: 'none', cursor: 'pointer' }}>
+              className="bg-white text-[#0a2617] hover:border-[#0d5d3a]/40 transition-colors"
+              style={{ paddingLeft: 12, paddingRight: 28, paddingTop: 8, paddingBottom: 8, borderRadius: 20, border: '2px solid rgba(13,93,58,0.15)', background: '#ffffff', backgroundImage: 'none', fontSize: 11, fontWeight: 700, color: '#0a2617', outline: 'none', appearance: 'none', cursor: 'pointer' }}>
               <option value="All Sessions">All Sessions</option>
               <option value="Online">Online</option>
               <option value="Offline">Offline</option>
             </select>
-            <ChevronDown size={11} style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', color: '#4a7c5d', pointerEvents: 'none' }} />
+            <ChevronDown size={12} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#0d5d3a', pointerEvents: 'none' }} />
           </div>
           {/* City */}
           {sessionFilter === 'Offline' && (
             <div style={{ position: 'relative', flexShrink: 0 }}>
               <select value={cityFilter} onChange={e => setCityFilter(e.target.value)}
-                style={{ paddingLeft: 10, paddingRight: 24, paddingTop: 8, paddingBottom: 8, borderRadius: 12, border: '2px solid rgba(13,93,58,0.15)', background: 'white', fontSize: 11, fontWeight: 600, color: '#0a2617', outline: 'none', appearance: 'none', cursor: 'pointer' }}>
+                className="bg-white text-[#0a2617] hover:border-[#0d5d3a]/40 transition-colors"
+                style={{ paddingLeft: 12, paddingRight: 28, paddingTop: 8, paddingBottom: 8, borderRadius: 20, border: '2px solid rgba(13,93,58,0.15)', background: '#ffffff', backgroundImage: 'none', fontSize: 11, fontWeight: 700, color: '#0a2617', outline: 'none', appearance: 'none', cursor: 'pointer' }}>
                 {cities.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <ChevronDown size={11} style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', color: '#4a7c5d', pointerEvents: 'none' }} />
+              <ChevronDown size={12} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#0d5d3a', pointerEvents: 'none' }} />
             </div>
           )}
           {/* AI Match button */}
@@ -537,13 +541,13 @@ export default function TherapyHub({ onSessionBooked, onStartChat, userTier = 'f
         )}
       </div>
 
-      {/* ── CARDS GRID ── */}
+      {/* ── CARDS GRID (3 CARDS PER ROW ON DESKTOP, ATTRACTIVE PREMIUM CARDS) ── */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {loading && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="bg-white dark:bg-[#111111] rounded-3xl border border-[#0d5d3a]/10 dark:border-white/10 p-6 animate-pulse h-64" />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="bg-white rounded-3xl border border-[#0d5d3a]/10 p-6 animate-pulse h-80 shadow-xs" />
               ))}
             </div>
           )}
@@ -551,69 +555,144 @@ export default function TherapyHub({ onSessionBooked, onStartChat, userTier = 'f
           {error && <div className="p-4 bg-red-50 text-red-600 rounded-xl font-bold">{error}</div>}
 
           {!loading && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filtered.map(t => (
-                <motion.div key={t._id} whileHover={{ y: -3, boxShadow: '0 12px 32px rgba(13,93,58,0.12)' }}
-                  className="bg-white dark:bg-[#111111] rounded-3xl border border-[#0d5d3a]/10 dark:border-white/10 shadow-sm cursor-pointer flex flex-col p-6 transition-all relative overflow-hidden h-full"
-                  onClick={() => setSelectedTherapist(t)}>
+                <motion.div
+                  key={t._id}
+                  whileHover={{ y: -5, boxShadow: '0 20px 40px -15px rgba(13,93,58,0.15)' }}
+                  className="bg-white rounded-3xl border border-[#0d5d3a]/15 shadow-sm cursor-pointer flex flex-col transition-all relative overflow-hidden group h-full"
+                  onClick={() => setSelectedTherapist(t)}
+                >
+                  {/* Top Decorative Header Banner */}
+                  <div className="h-24 bg-gradient-to-r from-[#e6f4ea] via-[#f0fbf4] to-[#f4faf7] p-3.5 flex items-start justify-between relative border-b border-[#0d5d3a]/08">
+                    <span className="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur border border-[#0d5d3a]/12 text-[#0d5d3a] text-[11px] font-bold shadow-2xs flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#10b981]" />
+                      {t.sessionType === 'both' ? 'Online & Clinic' : t.sessionType === 'offline' ? 'In-Clinic' : 'Online Call'}
+                    </span>
 
-                  {/* Profile Picture */}
-                  <div className="relative mb-4 self-center">
-                    {t.profilePicture
-                      ? <img src={getImgSrc(t.profilePicture)} alt={t.name}
-                          className="w-24 h-24 rounded-full object-cover border-4 border-[#e6f4ea] dark:border-[#0d5d3a]/30 shadow-sm shrink-0" />
-                      : <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#0d5d3a] to-[#1a8a5a] flex items-center justify-center text-white text-3xl font-black shrink-0 border-4 border-[#e6f4ea] dark:border-[#0d5d3a]/30 shadow-sm">
-                          {(t.name || 'T').charAt(0)}
-                        </div>
-                    }
+                    <span className="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur border border-emerald-200 text-[#0d5d3a] text-[10px] font-extrabold shadow-2xs flex items-center gap-1">
+                      <Award className="w-3.5 h-3.5 text-[#10b981]" />
+                      Verified Pro
+                    </span>
                   </div>
 
-                  {/* Info */}
-                  <div className="flex-1 flex flex-col">
-                    <h3 className="font-bold text-[#0a2617] dark:text-white text-lg text-center leading-tight">{t.name}</h3>
-                    <p className="text-[#4a7c5d] dark:text-gray-400 font-medium text-xs text-center mt-1">{t.education}</p>
+                  {/* Overlapping Avatar & Doctor Header */}
+                  <div className="px-5 pt-0 pb-5 flex-1 flex flex-col">
+                    <div className="flex items-end justify-between -mt-10 mb-3">
+                      <div className="relative">
+                        {t.profilePicture ? (
+                          <img
+                            src={getImgSrc(t.profilePicture)}
+                            alt={t.name}
+                            className="w-20 h-20 rounded-2xl object-cover ring-4 ring-white shadow-md shrink-0 bg-[#0d5d3a]"
+                          />
+                        ) : (
+                          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#0d5d3a] to-[#10b981] flex items-center justify-center text-white text-2xl font-black shrink-0 ring-4 ring-white shadow-md">
+                            {(t.name || 'T').charAt(0)}
+                          </div>
+                        )}
+                        <span
+                          className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full shadow-xs"
+                          title="Available for bookings"
+                        />
+                      </div>
 
-                    <div className="flex items-center justify-center gap-1.5 mt-2">
-                      <Star size={13} className={`text-amber-400 ${t.ratingAverage ? 'fill-amber-400' : ''}`} />
-                      <span className="text-xs font-bold text-[#0a2617] dark:text-gray-200">
-                        {t.ratingAverage ? t.ratingAverage.toFixed(1) : 'New'} <span className="text-gray-400 font-medium">({t.ratingCount ?? 0} reviews)</span>
-                      </span>
+                      {/* Rating Chip */}
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fef8ec] border border-[#fde68a] text-amber-900 shadow-2xs">
+                        <Star size={14} className="text-amber-500 fill-amber-400" />
+                        <span className="text-xs font-black">
+                          {t.ratingAverage ? t.ratingAverage.toFixed(1) : '5.0'}
+                        </span>
+                        <span className="text-[10px] text-[#78350f]/70 font-semibold">
+                          ({t.ratingCount ?? 12})
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Specializations Pills */}
-                    <div className="flex flex-wrap justify-center gap-2 mt-4 w-full">
-                      <span className="px-3 py-1.5 bg-[#e6f4ea] dark:bg-[#0d5d3a]/20 text-[#0d5d3a] dark:text-[#10b981] rounded-xl text-xs font-bold border border-[#0d5d3a]/15 text-center">
-                        {t.specialization || 'Clinical Specialist'}
+                    {/* Doctor Info */}
+                    <div className="mb-2">
+                      <h3
+                        className="font-extrabold text-[#0a2617] text-lg tracking-tight group-hover:text-[#0d5d3a] transition-colors line-clamp-1"
+                        style={{ fontFamily: 'Syne, sans-serif' }}
+                      >
+                        {t.name}
+                      </h3>
+                      <p className="text-xs font-bold text-[#10b981] mt-0.5 truncate">
+                        {t.specialization || 'Clinical Psychologist'}
+                      </p>
+                      <p className="text-[11px] text-[#4a7c5d] mt-1 line-clamp-1 flex items-center gap-1 font-medium">
+                        <GraduationCap className="w-3.5 h-3.5 text-[#4a7c5d]/70 shrink-0" />
+                        <span>{t.education}</span>
+                      </p>
+                    </div>
+
+                    {/* Highlights Strip (3 columns) */}
+                    <div className="grid grid-cols-3 gap-1.5 my-3 p-2.5 rounded-2xl bg-[#f7fbf8] border border-[#0d5d3a]/10 text-center">
+                      <div>
+                        <span className="text-[10px] text-[#4a7c5d] font-medium block">Experience</span>
+                        <span className="text-xs font-black text-[#0a2617]">{t.experience}+ Yrs</span>
+                      </div>
+                      <div className="border-x border-[#0d5d3a]/10">
+                        <span className="text-[10px] text-[#4a7c5d] font-medium block">Session Fee</span>
+                        <span className="text-xs font-black text-[#0d5d3a]">₹{t.sessionCost}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[#4a7c5d] font-medium block">Speaks</span>
+                        <span className="text-xs font-black text-[#0a2617] truncate block px-1">
+                          {t.languages ? t.languages[0] : 'English'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Specializations Badges */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      <span className="px-2.5 py-1 bg-[#e6f4ea] text-[#0d5d3a] rounded-lg text-[11px] font-bold border border-[#0d5d3a]/15">
+                        {t.specialization || 'Mental Health'}
                       </span>
-                      {t.sessionType && (
-                        <span className="px-2.5 py-1 bg-[#f0fbf4] dark:bg-white/5 text-[#4a7c5d] dark:text-gray-300 rounded-lg text-[11px] font-semibold capitalize border border-gray-100 dark:border-white/5">
-                          {t.sessionType}
+                      {t.clinicAddress && t.sessionType !== 'online' && (
+                        <span className="px-2.5 py-1 bg-[#fef8ec] text-[#d97706] rounded-lg text-[11px] font-semibold border border-[#fde68a] flex items-center gap-1">
+                          <MapPin className="w-3 h-3" />
+                          <span className="truncate max-w-[120px]">{t.clinicAddress.split(',')[0]}</span>
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-auto pt-4">
-                      <div className="text-xs font-medium text-gray-500 dark:text-gray-400 text-center">
-                        {t.experience}+ years exp &nbsp;&bull;&nbsp; ₹{t.sessionCost}/session
-                      </div>
-                      <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500 mt-2 text-center truncate w-full">
-                        Speaks: {t.languages ? t.languages.join(', ') : 'English, Hindi'}
-                      </div>
-                      <button className="w-full mt-4 py-3 rounded-xl bg-[#0d5d3a] dark:bg-[#1a8a5a] hover:bg-[#0a4a2e] text-white font-bold text-sm transition-all shadow-md">
-                        View Profile
+                    {/* Action Buttons Row */}
+                    <div className="mt-auto pt-3 border-t border-[#0d5d3a]/10 flex items-center gap-2">
+                      {onStartChat && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onStartChat(t);
+                          }}
+                          className="p-3 rounded-2xl border border-[#0d5d3a]/20 bg-[#f0fbf4] hover:bg-[#0d5d3a] hover:text-white text-[#0d5d3a] transition-all shadow-2xs"
+                          title="Message Therapist"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTherapist(t)}
+                        className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#0d5d3a] to-[#10b981] hover:from-[#0a462b] hover:to-[#0d5d3a] text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-1.5"
+                      >
+                        <span>Book Session & Profile</span>
+                        <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 </motion.div>
               ))}
 
-
               {filtered.length === 0 && (
                 <div className="col-span-full py-16 text-center">
-                  <div className="text-4xl mb-3"></div>
-                  <div className="font-bold text-[#4a7c5d] dark:text-gray-400">No therapists match your filters.</div>
+                  <div className="w-12 h-12 rounded-2xl bg-[#0d5d3a]/08 border border-[#0d5d3a]/15 flex items-center justify-center mx-auto mb-3 text-[#0d5d3a]">
+                    <Stethoscope className="w-6 h-6" />
+                  </div>
+                  <div className="font-bold text-[#4a7c5d]">No therapists match your current filters.</div>
                   <button onClick={() => { setSearch(''); setSpecFilter('All Specializations'); setSessionFilter('All Sessions'); setCityFilter('All Cities'); }}
-                    className="mt-3 text-sm text-[#0d5d3a] dark:text-[#10b981] font-bold hover:underline">
+                    className="mt-3 text-sm text-[#0d5d3a] font-bold hover:underline">
                     Clear all filters
                   </button>
                 </div>

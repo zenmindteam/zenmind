@@ -57,15 +57,27 @@ const limiter = rateLimit({
 });
 app.use('/api', limiter);
 
-const allowedOrigin = process.env.FRONTEND_URL;
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:5000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:3000',
+].filter(Boolean);
+
 app.use(cors({
-  origin: allowedOrigin
-    ? (origin, cb) => {
-        // Allow requests with no origin (same-origin, Postman) or matching origin
-        if (!origin || origin === allowedOrigin) return cb(null, true);
-        cb(new Error(`CORS: origin ${origin} not allowed`));
-      }
-    : true, // dev fallback — allow everything
+  origin: (origin, cb) => {
+    // Allow requests with no origin (same-origin, mobile apps, Postman) or in allowedOrigins list
+    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      return cb(null, true);
+    }
+    // In local development, allow any localhost origin
+    if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+      return cb(null, true);
+    }
+    cb(new Error(`CORS: origin ${origin} not allowed`));
+  },
   credentials: true
 }));
 
@@ -107,6 +119,8 @@ import zenChatRoute from './routes/zenChat.js';
 app.use('/api/zen-chat', zenChatRoute);
 import zenSessionsRoute from './routes/zenSessions.js';
 app.use('/api/zen-sessions', zenSessionsRoute);
+import userMemoryRoute from './routes/userMemory.js';
+app.use('/api/user-memory', userMemoryRoute);
 import communityStoriesRoute from './routes/communityStories.js';
 app.use('/api/community-stories', communityStoriesRoute);
 import zenProgressRoute from './routes/zenProgress.js';
@@ -141,6 +155,10 @@ import { generateInsightForUser } from './routes/insights.js';
 app.use('/api/insights', insightsRoute);
 import storeRoute from './routes/store.js';
 app.use('/api/store', storeRoute);
+import cadenceRoute from './routes/cadence.js';
+app.use('/api/cadence', cadenceRoute);
+import pulseRoute from './routes/pulse.js';
+app.use('/api/pulse', pulseRoute);
 import { Job } from './models/Job.js';
 
 // 404 Handler for undefined API routes
@@ -630,12 +648,15 @@ if (faqCount === 0) {
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigin
-      ? (origin, cb) => {
-          if (!origin || origin === allowedOrigin) return cb(null, true);
-          cb(new Error(`CORS: origin ${origin} not allowed`));
-        }
-      : true,
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        return cb(null, true);
+      }
+      if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+        return cb(null, true);
+      }
+      cb(new Error(`Socket CORS: origin ${origin} not allowed`));
+    },
     credentials: true
   }
 });

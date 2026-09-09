@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import JournalEntry from '../models/JournalEntry.js';
+import { generateAICompletion } from '../ai/aiProvider.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -10,27 +11,18 @@ const todayIST = () =>
 
 /* helper: call the shared AI endpoint ------------------------------------ */
 async function callAI(prompt) {
-  const apiKey = process.env.AI_API_KEY;
-  const apiUrl = process.env.AI_API_URL || 'https://api.groq.com/openai/v1';
-  const model  = process.env.AI_MODEL  || 'llama-3.1-8b-instant';
-  if (!apiKey) return null;
-
-  const res = await fetch(`${apiUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
+  try {
+    const res = await generateAICompletion({
+      systemPrompt: 'You are Zeni, an empathetic mental wellness companion. Provide concise, warm, helpful text without markdown or bullet points.',
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 300,
-      temperature: 0.4,
-    }),
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content?.trim() || null;
+      temperature: 0.5,
+      maxTokens: 350,
+    });
+    return res ? res.trim() : null;
+  } catch (err) {
+    console.warn('[Journal] callAI warning:', err.message);
+    return null;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -106,11 +98,21 @@ Write in second person ("You..."), warm and non-clinical tone. Do NOT use bullet
 Journal entries:
 ${summary}`;
 
-    const insight = await callAI(prompt);
+    let insight = await callAI(prompt);
+
+    if (!insight) {
+      if (avgMood && avgMood >= 4) {
+        insight = `You logged ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} this week with an uplifting average mood of ${avgMood}/5. Putting your positive moments into words builds emotional resilience. Keep honoring what brings you calm and joy!`;
+      } else if (avgMood && avgMood <= 2.5) {
+        insight = `You took time to express yourself during a difficult week (average mood ${avgMood}/5). Putting heavy emotions into words takes real bravery. Remember to be exceptionally gentle with yourself today and take things one breath at a time.`;
+      } else {
+        insight = `You logged ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} this week with an average mood of ${avgMood || 3}/5. Consistent reflection gives you clarity and perspective over your emotions. Keep checking in with yourself!`;
+      }
+    }
 
     res.json({
       ok:              true,
-      insight:         insight || null,
+      insight,
       entriesThisWeek: entries.length,
       avgMood,
     });

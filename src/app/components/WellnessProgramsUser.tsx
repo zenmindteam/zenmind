@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { BookOpen, Play, CheckCircle, Clock, ChevronRight, X, Star, Zap, TrendingUp, Search, ArrowLeft, Check, Lock, Moon, Globe, Plus, Save } from 'lucide-react';
+import { BookOpen, Play, CheckCircle, Clock, ChevronRight, X, Star, Zap, TrendingUp, Search, ArrowLeft, Check, Lock, Moon, Globe, Plus, Save, Dumbbell, Sparkles, Heart, Wind, PenTool, Compass, Activity, Brain } from 'lucide-react';
 import { apiFetch } from '../api/client';
 
 /** Returns today's date string in IST as YYYY-MM-DD */
@@ -38,19 +38,24 @@ function useCountdown() {
   return timeLeft;
 }
 
-const CATEGORY_META: Record<string, { label: string; icon: string; color: string }> = {
-  anxiety:     { label: 'Anxiety',     icon: '🌿', color: '#7c3aed' },
-  stress:      { label: 'Stress',      icon: '🌊', color: '#b45309' },
-  sleep:       { label: 'Sleep',       icon: '🌙', color: '#1e40af' },
-  self_esteem: { label: 'Self-Esteem', icon: '✨', color: '#be123c' },
-  mindfulness: { label: 'Mindfulness', icon: '🧘', color: '#0d5d3a' },
-  motivation:  { label: 'Motivation',  icon: '🚀', color: '#065f46' },
-  other:       { label: 'Other',       icon: '🌱', color: '#374151' },
+const CATEGORY_META: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+  anxiety:     { label: 'Anxiety',     icon: <Brain className="w-5 h-5" />, color: '#7c3aed' },
+  stress:      { label: 'Stress',      icon: <Wind className="w-5 h-5" />, color: '#b45309' },
+  sleep:       { label: 'Sleep',       icon: <Moon className="w-5 h-5" />, color: '#1e40af' },
+  self_esteem: { label: 'Self-Esteem', icon: <Heart className="w-5 h-5" />, color: '#be123c' },
+  mindfulness: { label: 'Mindfulness', icon: <Sparkles className="w-5 h-5" />, color: '#0d5d3a' },
+  motivation:  { label: 'Motivation',  icon: <Zap className="w-5 h-5" />, color: '#065f46' },
+  other:       { label: 'Other',       icon: <Activity className="w-5 h-5" />, color: '#374151' },
 };
 
-const EXERCISE_ICONS: Record<string, string> = {
-  breathing: '🌬️', journaling: '✍️', meditation: '🧘', movement: '🏃',
-  reading: '📚', reflection: '🪞', other: '🌱',
+const EXERCISE_ICONS: Record<string, React.ReactNode> = {
+  breathing: <Wind className="w-3.5 h-3.5 text-sky-500" />,
+  journaling: <PenTool className="w-3.5 h-3.5 text-indigo-500" />,
+  meditation: <Sparkles className="w-3.5 h-3.5 text-emerald-500" />,
+  movement: <Dumbbell className="w-3.5 h-3.5 text-amber-500" />,
+  reading: <BookOpen className="w-3.5 h-3.5 text-teal-500" />,
+  reflection: <Compass className="w-3.5 h-3.5 text-purple-500" />,
+  other: <Activity className="w-3.5 h-3.5 text-gray-500" />,
 };
 
 const CATS = ['anxiety','stress','sleep','self_esteem','mindfulness','motivation','other'];
@@ -232,7 +237,7 @@ export default function WellnessProgramsUser({
             <div className="rounded-3xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden"
               style={{ background: `linear-gradient(135deg, ${selected.coverGradientFrom}, ${selected.coverGradientTo})` }}>
               <div className="absolute inset-0 opacity-10 flex items-center justify-end pr-8">
-                <span className="text-[120px]">{meta.icon}</span>
+                <div className="scale-[5] transform origin-center text-white">{meta.icon}</div>
               </div>
               <div className="relative z-10">
                 <span className="text-xs font-black uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full mr-2">
@@ -480,10 +485,10 @@ export default function WellnessProgramsUser({
       )}
 
       {/* ── STICKY CONTROLS ── */}
-      <div className="flex items-center gap-3 p-4 sm:px-6 sm:py-4 border-b border-[#0d5d3a]/10 dark:border-white/5 overflow-x-auto whitespace-nowrap hide-scrollbar sticky top-0 z-20 bg-[#f7fbf8]/90 dark:bg-[#050505]/90 backdrop-blur-md w-full">
+      <div className="flex items-center gap-3 p-4 sm:px-6 sm:py-4 border-b border-[#0d5d3a]/10 overflow-x-auto whitespace-nowrap hide-scrollbar sticky top-0 z-20 bg-[#f7fbf8]/95 backdrop-blur-md w-full">
         {(['browse', 'public', 'my'] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${tab === t ? 'bg-[#0d5d3a] text-white shadow-md' : 'bg-white dark:bg-[#111111] border border-[#0d5d3a]/20 dark:border-white/10 text-[#4a7c5d] dark:text-gray-400 hover:border-[#0d5d3a]/40'}`}>
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${tab === t ? 'bg-[#0d5d3a] text-white shadow-md' : 'bg-white border border-[#0d5d3a]/20 text-[#4a7c5d] hover:border-[#0d5d3a]/40'}`}>
             {t === 'browse' ? <><Search size={14} /> Browse All</> : t === 'my' ? <><BookOpen size={14} /> My Programs</> : <><Globe size={14}/> Public Programs</>}
           </button>
         ))}
@@ -537,7 +542,9 @@ export default function WellnessProgramsUser({
                 <div style={{ height: 6, background: `linear-gradient(90deg, ${p.coverGradientFrom}, ${p.coverGradientTo})` }} />
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-start justify-between mb-3">
-                    <span style={{ fontSize: 30 }}>{meta.icon}</span>
+                    <div className="w-10 h-10 rounded-2xl bg-[#0d5d3a]/08 border border-[#0d5d3a]/15 flex items-center justify-center text-[#0d5d3a]">
+                      {meta.icon}
+                    </div>
                     {enr && (
                       <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
                         enr.isCompleted
@@ -581,7 +588,9 @@ export default function WellnessProgramsUser({
           })}
           {filtered.length === 0 && (
             <div className="col-span-full py-16 text-center">
-              <div className="text-4xl mb-3">🌱</div>
+              <div className="w-12 h-12 rounded-2xl bg-[#0d5d3a]/08 border border-[#0d5d3a]/15 flex items-center justify-center mx-auto mb-3 text-[#0d5d3a]">
+                <Dumbbell className="w-6 h-6" />
+              </div>
               <div className="font-bold text-[#4a7c5d] dark:text-gray-400">No programs match your filters.</div>
             </div>
           )}
@@ -592,7 +601,9 @@ export default function WellnessProgramsUser({
         <div className="space-y-6">
           {myEnrollments.length === 0 ? (
             <div className="text-center py-16 bg-white dark:bg-[#111111] rounded-3xl border border-[#0d5d3a]/10 dark:border-white/5">
-              <div className="text-5xl mb-4">✨</div>
+              <div className="w-14 h-14 rounded-2xl bg-[#0d5d3a]/08 border border-[#0d5d3a]/15 flex items-center justify-center mx-auto mb-4 text-[#0d5d3a]">
+                <Sparkles className="w-7 h-7" />
+              </div>
               <div className="font-bold text-[#0a2617] dark:text-white mb-2">No programs started yet</div>
               <div className="text-sm text-[#4a7c5d] dark:text-gray-400 mb-4">Browse our library and start your wellness journey today.</div>
               <button onClick={() => setTab('browse')} className="px-6 py-2.5 bg-[#0d5d3a] dark:bg-[#1a8a5a] text-white rounded-xl font-bold text-sm hover:bg-[#0a4a2e] transition">

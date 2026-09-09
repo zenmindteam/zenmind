@@ -2,12 +2,22 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" prefix="og: https://ogp.me/ns#">
   <head>
+    <script>
+      (function() {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        try {
+          localStorage.setItem('theme', 'light');
+          localStorage.removeItem('dark');
+        } catch(e) {}
+      })();
+    </script>
     <!-- Core Technical Meta -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="theme-color" content="#0a2617" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large" />
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large" />

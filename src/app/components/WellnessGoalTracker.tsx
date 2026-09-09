@@ -31,16 +31,16 @@ interface Stats {
 const GOAL_COLORS = ['#0d5d3a','#7c3aed','#0369a1','#b45309','#be123c','#065f46','#374151','#1e40af'];
 
 const CATEGORIES = [
-  { value: 'mindfulness', label: ' Mindfulness' },
-  { value: 'exercise',    label: ' Exercise' },
-  { value: 'sleep',       label: ' Sleep' },
-  { value: 'journaling',  label: ' Journaling' },
-  { value: 'nutrition',   label: ' Nutrition' },
-  { value: 'social',      label: ' Social' },
-  { value: 'breathing',   label: '️ Breathing' },
-  { value: 'gratitude',   label: ' Gratitude' },
-  { value: 'learning',    label: ' Learning' },
-  { value: 'other',       label: ' Other' },
+  { value: 'mindfulness', label: 'Mindfulness' },
+  { value: 'exercise',    label: 'Exercise' },
+  { value: 'sleep',       label: 'Sleep' },
+  { value: 'journaling',  label: 'Journaling' },
+  { value: 'nutrition',   label: 'Nutrition' },
+  { value: 'social',      label: 'Social' },
+  { value: 'breathing',   label: 'Breathing' },
+  { value: 'gratitude',   label: 'Gratitude' },
+  { value: 'learning',    label: 'Learning' },
+  { value: 'other',       label: 'Other' },
 ];
 
 /* ── Ring Progress ── */
@@ -314,7 +314,7 @@ export default function WellnessGoalTracker() {
   return (
     <div className="flex flex-col h-full">
       {/* ── STICKY CONTROLS BAR ── */}
-      <div className="flex-shrink-0 sticky top-0 z-10 bg-[#f7fbf8] dark:bg-[#050505] border-b border-[#0d5d3a]/8 dark:border-white/5 px-4 sm:px-6 pt-3 pb-3 space-y-3">
+      <div className="flex-shrink-0 sticky top-0 z-10 bg-[#f7fbf8] border-b border-[#0d5d3a]/8 px-4 sm:px-6 pt-3 pb-3 space-y-3">
         {/* Stats + Actions single line */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Stat badges */}
@@ -324,10 +324,10 @@ export default function WellnessGoalTracker() {
             { label: 'Total completions',value: stats.totalCompletions,       icon: <Trophy className="w-3.5 h-3.5" />, color: '#7c3aed' },
             { label: 'Active goals',     value: stats.totalGoals,             icon: <Target className="w-3.5 h-3.5" />, color: '#0369a1' },
           ].map(s => (
-            <div key={s.label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#111111] border border-[#0d5d3a]/10 dark:border-white/10 shadow-sm">
+            <div key={s.label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#0d5d3a]/10 shadow-sm">
               <div className="w-6 h-6 rounded-lg flex items-center justify-center text-white flex-shrink-0" style={{ backgroundColor: s.color }}>{s.icon}</div>
               <div>
-                <div className="text-xs font-black text-[#0a2617] dark:text-gray-100 leading-none">{s.value}</div>
+                <div className="text-xs font-black text-[#0a2617] leading-none">{s.value}</div>
                 <div className="text-[9px] text-[#4a7c5d] dark:text-gray-400 leading-none mt-0.5">{s.label}</div>
               </div>
             </div>

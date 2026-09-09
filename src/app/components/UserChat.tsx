@@ -148,10 +148,10 @@ export default function UserChat({ therapist, onBack, me }: { therapist: any; on
   if (loading) return <div className="p-8 text-center text-[#4a7c5d] font-bold h-full flex items-center justify-center">Loading chat...</div>;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col h-full w-full bg-[#fbfdfb] dark:bg-[#050505]">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col h-full w-full bg-[#fbfdfb]">
       
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-[#0d5d3a]/10 dark:border-white/5 bg-white dark:bg-[#111111] shadow-sm z-10 sticky top-0 shrink-0">
+      <div className="flex items-center justify-between p-4 border-b border-[#0d5d3a]/10 bg-white shadow-sm z-10 sticky top-0 shrink-0">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="p-2 -ml-2 rounded-xl text-[#4a7c5d] hover:bg-[#0d5d3a]/5 dark:text-gray-400 dark:hover:bg-white/5 transition">
             <ArrowLeft size={20} />

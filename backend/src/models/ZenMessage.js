@@ -15,10 +15,9 @@ const zenMessageSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  // Action tag detected in this message (for restoring button state)
+  // Action tag detected in this message (for restoring interactive button & form state)
   action: {
     type: String,
-    enum: ['STORY_BUTTONS', 'POST_STORY', 'THERAPY_BUTTON', 'CRISIS', null],
     default: null,
   },
 }, { timestamps: true });

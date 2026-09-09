@@ -46,21 +46,21 @@ export default function ReadingListsUser() {
   return (
     <div className="flex flex-col h-full">
       {/* ── STICKY CONTROLS BAR ── */}
-      <div className="flex-shrink-0 sticky top-0 z-10 bg-[#f7fbf8] dark:bg-[#050505] border-b border-[#0d5d3a]/8 dark:border-white/5 px-4 sm:px-6 pt-4 pb-3 space-y-3">
+      <div className="flex-shrink-0 sticky top-0 z-10 bg-[#f7fbf8] border-b border-[#0d5d3a]/8 px-4 sm:px-6 pt-4 pb-3 space-y-3">
         {/* Row 1: Search + Browse/Saved tabs */}
         <div className="flex items-center gap-2">
           <form onSubmit={handleSearch} className="flex-1 flex gap-2">
             <div className="relative flex-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search lists, therapists, topics…"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#0d5d3a]/15 dark:border-white/10 text-sm outline-none focus:ring-2 focus:ring-[#0d5d3a]/25 text-[#0a2617] dark:text-white"/>
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#0d5d3a]/15 text-sm outline-none focus:ring-2 focus:ring-[#0d5d3a]/25 text-[#0a2617]"/>
             </div>
           </form>
           {/* Browse / Saved toggle */}
-          <div className="flex gap-1 p-1 bg-white dark:bg-[#111111] rounded-xl border border-[#0d5d3a]/10 dark:border-white/10 flex-shrink-0">
+          <div className="flex gap-1 p-1 bg-white rounded-xl border border-[#0d5d3a]/10 flex-shrink-0">
             {(['browse','saved'] as const).map(t => (
               <button key={t} onClick={() => setTab(t)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition ${tab===t ? 'bg-[#0d5d3a] text-white shadow' : 'text-[#0d5d3a] dark:text-[#10b981] hover:bg-[#0d5d3a]/8'}`}>
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition ${tab===t ? 'bg-[#0d5d3a] text-white shadow' : 'text-[#0d5d3a] hover:bg-[#0d5d3a]/8'}`}>
                 {t === 'browse' ? <><Library size={12} /> Browse</> : <><Bookmark size={12} /> Saved</>}
               </button>
             ))}

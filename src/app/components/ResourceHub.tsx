@@ -334,7 +334,7 @@ function Dropdown({ label, value, onChange, options }: {
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="appearance-none pl-3 pr-8 py-2 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#0d5d3a]/15 dark:border-white/10 text-[#0a2617] dark:text-white text-xs font-semibold outline-none focus:ring-2 focus:ring-[#0d5d3a]/30 dark:focus:ring-[#1a8a5a]/50 cursor-pointer"
+        className="appearance-none pl-3 pr-8 py-2 rounded-xl bg-white border border-[#0d5d3a]/15 text-[#0a2617] text-xs font-semibold outline-none focus:ring-2 focus:ring-[#0d5d3a]/30 cursor-pointer"
       >
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -407,10 +407,10 @@ export default function ResourceHub() {
     <div className="flex flex-col h-full overflow-hidden">
 
       {/* ── STICKY HEADER BAR ── */}
-      <div className="flex-shrink-0 bg-white/90 dark:bg-[#111111]/90 backdrop-blur border-b border-[#0d5d3a]/10 dark:border-white/10 px-4 py-2.5 z-20">
+      <div className="flex-shrink-0 bg-white/95 backdrop-blur border-b border-[#0d5d3a]/10 px-4 py-2.5 z-20">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-[#0a2617] dark:text-gray-100 font-bold text-sm mr-1">
-            <BookOpen className="w-4 h-4 text-[#0d5d3a] dark:text-[#10b981]" />
+          <div className="flex items-center gap-1.5 text-[#0a2617] font-bold text-sm mr-1">
+            <BookOpen className="w-4 h-4 text-[#0d5d3a]" />
             Resource Hub
           </div>
 
@@ -420,10 +420,10 @@ export default function ResourceHub() {
             onChange={v => setTypeFilter(v)}
             options={[
               { value: 'all',   label: 'All Types' },
-              { value: 'video', label: ' Video' },
-              { value: 'audio', label: ' Audio' },
-              { value: 'image', label: '️ Image' },
-              { value: 'link',  label: ' Link' },
+              { value: 'video', label: 'Video' },
+              { value: 'audio', label: 'Audio' },
+              { value: 'image', label: 'Image' },
+              { value: 'link',  label: 'Link' },
             ]}
           />
           <Dropdown

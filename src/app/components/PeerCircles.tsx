@@ -152,7 +152,7 @@ function CircleChatRoom({ circle, currentUserId, onBack, onJoin, joining }: {
         ) : messages.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 120, textAlign: 'center' }}>
             <MessageSquare style={{ color: 'rgba(13,93,58,0.3)', width: 32, height: 32, marginBottom: 8 }} />
-            <p style={{ fontSize: 13, color: '#4a7c5d' }}>No messages yet. Be the first to share! </p>
+            <p style={{ fontSize: 13, color: '#4a7c5d' }}>No messages yet. Be the first to share!</p>
           </div>
         ) : (
           messages.map(msg => {

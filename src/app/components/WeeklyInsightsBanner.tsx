@@ -82,7 +82,7 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
     return (
       <div 
         onClick={() => { setIsOpen(true); setHasNewInsight(false); }}
-        className="mx-5 my-4 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#0d5d3a]/10 to-[#10b981]/10 border border-[#0d5d3a]/20 dark:border-white/10 cursor-pointer hover:bg-[#0d5d3a]/15 transition-all flex items-center justify-between group"
+        className="w-full my-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#0d5d3a]/10 to-[#10b981]/10 border border-[#0d5d3a]/20 cursor-pointer hover:bg-[#0d5d3a]/15 transition-all flex items-center justify-between group"
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#0d5d3a] to-[#10b981] flex items-center justify-center text-white relative">
@@ -95,10 +95,10 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
             )}
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#0a2617] dark:text-white" style={{ fontFamily: 'Syne,sans-serif' }}>
+            <h3 className="text-sm font-bold text-[#0a2617]" style={{ fontFamily: 'Syne,sans-serif' }}>
               Zeni's Weekly Insights
             </h3>
-            <p className="text-xs text-[#4a7c5d] dark:text-gray-400">
+            <p className="text-xs text-[#4a7c5d]">
               {hasNewInsight ? 'Your new weekly summary is ready!' : 'Review your mood and wellness patterns.'}
             </p>
           </div>
@@ -113,7 +113,7 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
                 {generating ? <RefreshCw size={12} className="animate-spin" /> : 'Generate Now'}
              </button>
           )}
-          <ChevronDown className="text-[#0d5d3a] dark:text-[#10b981] group-hover:translate-y-0.5 transition-transform" size={18} />
+          <ChevronDown className="text-[#0d5d3a] group-hover:translate-y-0.5 transition-transform" size={18} />
         </div>
       </div>
     );
@@ -121,21 +121,21 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
 
   // Expanded view
   return (
-    <div className="mx-5 my-4 rounded-3xl bg-white dark:bg-[#111111] border border-[#0d5d3a]/20 dark:border-white/10 shadow-lg overflow-hidden flex flex-col max-h-[60vh]">
+    <div className="w-full my-2 rounded-3xl bg-white border border-[#0d5d3a]/20 shadow-md overflow-hidden flex flex-col max-h-[60vh]">
       {/* Header */}
       <div 
         onClick={() => setIsOpen(false)}
-        className="px-5 py-4 border-b border-[#0d5d3a]/10 dark:border-white/10 bg-gradient-to-r from-[#f0fbf4] to-white dark:from-[#1a2e23] dark:to-[#111111] cursor-pointer flex justify-between items-center"
+        className="px-5 py-4 border-b border-[#0d5d3a]/10 bg-gradient-to-r from-[#f0fbf4] to-white cursor-pointer flex justify-between items-center"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0d5d3a] to-[#10b981] flex items-center justify-center text-white shadow-md">
             <BarChart2 size={20} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#0a2617] dark:text-white" style={{ fontFamily: 'Syne,sans-serif' }}>
+            <h2 className="text-base font-bold text-[#0a2617]" style={{ fontFamily: 'Syne,sans-serif' }}>
               My Weekly Insights
             </h2>
-            <p className="text-xs text-[#4a7c5d] dark:text-gray-400">Personalised patterns and gentle recommendations.</p>
+            <p className="text-xs text-[#4a7c5d]">Personalised patterns and gentle recommendations.</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -147,17 +147,19 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
           >
              <RefreshCw size={16} className={generating ? "animate-spin" : ""} />
           </button>
-          <ChevronUp className="text-[#4a7c5d] dark:text-gray-400 hover:text-[#0d5d3a] transition-colors" size={20} />
+          <ChevronUp className="text-[#4a7c5d] hover:text-[#0d5d3a] transition-colors" size={20} />
         </div>
       </div>
 
       {/* Body: List of insights */}
-      <div className="flex-1 overflow-y-auto p-5 bg-[#fbfdfc] dark:bg-[#0a0a0a]">
+      <div className="flex-1 overflow-y-auto p-5 bg-[#fbfdfc]">
         {insights.length === 0 ? (
           <div className="text-center py-8">
-            <div className="text-4xl mb-3"></div>
-            <p className="text-sm font-semibold text-[#0a2617] dark:text-white">No insights generated yet.</p>
-            <p className="text-xs text-[#4a7c5d] dark:text-gray-400 mt-1 mb-4">Chat with Zeni and track your mood to get your first report.</p>
+            <div className="w-12 h-12 rounded-2xl bg-[#0d5d3a]/08 border border-[#0d5d3a]/15 flex items-center justify-center mx-auto mb-3 text-[#0d5d3a]">
+              <BarChart2 className="w-6 h-6" />
+            </div>
+            <p className="text-sm font-semibold text-[#0a2617]">No insights generated yet.</p>
+            <p className="text-xs text-[#4a7c5d] mt-1 mb-4">Chat with Zeni and track your mood to get your first report.</p>
             <button 
                onClick={handleGenerate}
                disabled={generating}
@@ -171,7 +173,7 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
             {insights.map((insight, idx) => {
               const isExpanded = expandedIndex === idx;
               return (
-                <div key={insight._id} className={`rounded-2xl border transition-all duration-300 ${isExpanded ? 'border-[#0d5d3a]/30 shadow-md bg-white dark:bg-[#1a1a1a]' : 'border-[#0d5d3a]/10 dark:border-white/5 bg-[#f4f9f6] dark:bg-[#111111] hover:border-[#0d5d3a]/20 cursor-pointer'}`}>
+                <div key={insight._id} className={`rounded-2xl border transition-all duration-300 ${isExpanded ? 'border-[#0d5d3a]/30 shadow-md bg-white' : 'border-[#0d5d3a]/10 bg-[#f4f9f6] hover:border-[#0d5d3a]/20 cursor-pointer'}`}>
                   
                   {/* Card Header */}
                   <div 
@@ -180,7 +182,7 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 rounded-full bg-[#10b981]" />
-                      <span className="font-bold text-sm text-[#0a2617] dark:text-gray-200">
+                      <span className="font-bold text-sm text-[#0a2617]">
                         Week of {formatDate(insight.weekOf)}
                       </span>
                     </div>
@@ -198,20 +200,20 @@ export default function WeeklyInsightsBanner({ onPreFillChat }: { onPreFillChat?
                       >
                         <div className="px-5 pb-5 pt-1 space-y-4">
                           {/* 3 Paragraphs */}
-                          <div className="space-y-3 text-sm leading-relaxed text-[#1e3a2b] dark:text-gray-300">
-                            <p><span className="font-semibold text-[#0d5d3a] dark:text-[#10b981]">Your week in review:</span> {insight.aiText.weekInReview.replace(/^Your week in review:\s*/i, '')}</p>
-                            <p><span className="font-semibold text-[#0d5d3a] dark:text-[#10b981]">We noticed:</span> {insight.aiText.weNoticed.replace(/^We noticed:\s*/i, '')}</p>
-                            <p><span className="font-semibold text-[#0d5d3a] dark:text-[#10b981]">This week, try:</span> {insight.aiText.thisTryTry.replace(/^This week, try:\s*/i, '')}</p>
+                          <div className="space-y-3 text-sm leading-relaxed text-[#1e3a2b]">
+                            <p><span className="font-semibold text-[#0d5d3a]">Your week in review:</span> {insight.aiText.weekInReview.replace(/^Your week in review:\s*/i, '')}</p>
+                            <p><span className="font-semibold text-[#0d5d3a]">We noticed:</span> {insight.aiText.weNoticed.replace(/^We noticed:\s*/i, '')}</p>
+                            <p><span className="font-semibold text-[#0d5d3a]">This week, try:</span> {insight.aiText.thisTryTry.replace(/^This week, try:\s*/i, '')}</p>
                           </div>
 
                           {/* Resources */}
                           {insight.resourceLinks && insight.resourceLinks.length > 0 && (
-                            <div className="mt-4 pt-4 border-t border-[#0d5d3a]/10 dark:border-white/10">
-                              <p className="text-xs font-bold uppercase tracking-wider text-[#4a7c5d] dark:text-gray-500 mb-2">Suggested Resources</p>
+                            <div className="mt-4 pt-4 border-t border-[#0d5d3a]/10">
+                              <p className="text-xs font-bold uppercase tracking-wider text-[#4a7c5d] mb-2">Suggested Resources</p>
                               <div className="flex flex-wrap gap-2">
                                 {insight.resourceLinks.map(res => (
                                   <a key={res.id} href={res.url} target="_blank" rel="noreferrer"
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f0fbf4] dark:bg-white/5 border border-[#0d5d3a]/15 hover:bg-[#e0f5ea] dark:hover:bg-white/10 transition text-xs font-semibold text-[#0d5d3a] dark:text-[#10b981]"
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f0fbf4] border border-[#0d5d3a]/15 hover:bg-[#e0f5ea] transition text-xs font-semibold text-[#0d5d3a]"
                                   >
                                     {res.type === 'video' ? <PlayCircle size={12} /> : <ExternalLink size={12} />}
                                     <span className="truncate max-w-[150px]">{res.title}</span>

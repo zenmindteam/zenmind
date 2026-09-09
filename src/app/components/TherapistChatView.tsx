@@ -229,10 +229,10 @@ export default function TherapistChatView({ therapist }: { therapist: any }) {
   const showChat = !!selectedChat;
 
   return (
-    <div className="flex h-[calc(100vh-140px)] bg-[#f0f2f5] dark:bg-[#050505] rounded-3xl overflow-hidden border border-[#0d5d3a]/10 dark:border-white/5 shadow-sm">
+    <div className="flex h-[calc(100vh-140px)] bg-[#f0f2f5] rounded-3xl overflow-hidden border border-[#0d5d3a]/10 shadow-sm">
       
       {/* Sidebar - Chat List */}
-      <div className={`${showSidebar ? 'block' : 'hidden'} w-full md:w-1/3 bg-white dark:bg-[#111111] border-r border-[#0d5d3a]/10 dark:border-white/5 flex flex-col`}>
+      <div className={`${showSidebar ? 'block' : 'hidden'} w-full md:w-1/3 bg-white border-r border-[#0d5d3a]/10 flex flex-col`}>
         <div className="p-4 border-b border-gray-100 dark:border-white/5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-[#0a2617] dark:text-white flex items-center gap-2" style={{ fontFamily: 'Syne, sans-serif' }}>
             <MessageCircle size={20} className="text-[#0d5d3a] dark:text-[#10b981]" /> Active Chats

@@ -98,44 +98,59 @@ function HeatmapCalendar({ days }: { days: HeatmapDay[] }) {
 /* ────────────────────────────────────────────────────────────────
    AI Insights Card
 ──────────────────────────────────────────────────────────────── */
-function InsightsCard({ insights, loading }: { insights: Insights | null; loading: boolean }) {
+function InsightsCard({ insights, loading, onRefresh }: { insights: Insights | null; loading: boolean; onRefresh?: () => void }) {
   return (
-    <div className="rounded-3xl border border-[#0d5d3a]/15 dark:border-white/10 bg-gradient-to-br from-[#f0fbf4] to-white dark:from-[#0d5d3a]/10 dark:to-[#111111] p-5 shadow-sm">
+    <div className="rounded-3xl border border-[#0d5d3a]/15 bg-gradient-to-br from-[#f0fbf4] to-white p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
-        <div className="w-7 h-7 rounded-xl bg-[#0d5d3a] dark:bg-[#1a8a5a] flex items-center justify-center">
+        <div className="w-7 h-7 rounded-xl bg-[#0d5d3a] flex items-center justify-center">
           <Sparkles className="w-4 h-4 text-white" />
         </div>
-        <span className="font-bold text-[#0a2617] dark:text-gray-100 text-sm" style={{ fontFamily: 'Syne, sans-serif' }}>
+        <span className="font-bold text-[#0a2617] text-sm" style={{ fontFamily: 'Syne, sans-serif' }}>
           Zeni's Weekly Insight
         </span>
+        {onRefresh && (
+          <button
+            onClick={onRefresh}
+            disabled={loading}
+            title="Refresh weekly insight"
+            className="p-1 rounded-lg text-[#4a7c5d] hover:text-[#0d5d3a] hover:bg-[#0d5d3a]/10 transition disabled:opacity-50"
+          >
+            <Loader2 className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        )}
         {insights && (
-          <span className="ml-auto text-[10px] font-semibold text-[#4a7c5d] dark:text-gray-400 bg-[#e8f5ee] dark:bg-[#0d5d3a]/20 px-2 py-0.5 rounded-full">
+          <span className="ml-auto text-[10px] font-semibold text-[#0d5d3a] bg-[#e8f5ee] px-2.5 py-0.5 rounded-full">
             {insights.entriesThisWeek} {insights.entriesThisWeek === 1 ? 'entry' : 'entries'} this week
           </span>
         )}
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#4a7c5d] dark:text-gray-400 text-sm">
-          <Loader2 className="w-4 h-4 animate-spin" /> Generating insight…
+        <div className="flex items-center gap-2 text-[#4a7c5d] text-sm">
+          <Loader2 className="w-4 h-4 animate-spin text-[#0d5d3a]" /> Generating your weekly insight…
         </div>
       ) : insights?.insight ? (
         <>
-          <p className="text-sm text-[#1a3a27] dark:text-gray-300 leading-relaxed italic">
+          <p className="text-sm text-[#1a3a27] leading-relaxed italic">
             "{insights.insight}"
           </p>
           {insights.avgMood !== null && (
             <div className="flex items-center gap-1.5 mt-3">
-              <TrendingUp className="w-3.5 h-3.5 text-[#0d5d3a] dark:text-[#10b981]" />
-              <span className="text-xs font-semibold text-[#0d5d3a] dark:text-[#10b981]">
+              <TrendingUp className="w-3.5 h-3.5 text-[#0d5d3a]" />
+              <span className="text-xs font-semibold text-[#0d5d3a]">
                 Avg mood this week: {insights.avgMood}/5
               </span>
             </div>
           )}
         </>
+      ) : insights && insights.entriesThisWeek > 0 ? (
+        <div className="flex items-center gap-2 text-[#4a7c5d] text-sm">
+          <Loader2 className="w-4 h-4 animate-spin text-[#0d5d3a]" />
+          <span>Analyzing your journal entries to generate your personalized insight...</span>
+        </div>
       ) : (
-        <p className="text-sm text-[#4a7c5d] dark:text-gray-400">
-          Write at least one journal entry this week to get your personalized AI insight. 
+        <p className="text-sm text-[#4a7c5d]">
+          Write at least one journal entry this week to get your personalized AI insight.
         </p>
       )}
     </div>
@@ -403,9 +418,9 @@ export default function MoodJournal() {
   return (
     <div className="flex flex-col h-full">
       {/* ── STICKY HEATMAP ── */}
-      <div className="flex-shrink-0 sticky top-0 z-10 bg-[#f7fbf8] dark:bg-[#050505] border-b border-[#0d5d3a]/8 dark:border-white/5 px-4 sm:px-6 pt-4 pb-4">
+      <div className="flex-shrink-0 sticky top-0 z-10 bg-[#f7fbf8] border-b border-[#0d5d3a]/8 px-4 sm:px-6 pt-4 pb-4">
         {heatmap.length > 0 && (
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-[#0d5d3a]/10 dark:border-white/10 p-4 shadow-sm">
+          <div className="bg-white rounded-2xl border border-[#0d5d3a]/10 p-4 shadow-sm">
             <HeatmapCalendar days={heatmap} />
           </div>
         )}
@@ -414,7 +429,7 @@ export default function MoodJournal() {
       {/* ── SCROLLABLE CONTENT ── */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
         {/* AI Insights */}
-        <InsightsCard insights={insights} loading={insightsLoading} />
+        <InsightsCard insights={insights} loading={insightsLoading} onRefresh={loadInsights} />
 
         {/* Composer */}
         <Composer onSaved={handleSaved} />

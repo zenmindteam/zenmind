@@ -15,22 +15,17 @@ type Story = {
 };
 
 const CATEGORIES = [
-  { key: 'all',           label: 'All Stories',   emoji: '' },
-  { key: 'anxiety',       label: 'Anxiety',       emoji: '' },
-  { key: 'depression',    label: 'Depression',    emoji: '' },
-  { key: 'stress',        label: 'Stress',        emoji: '' },
-  { key: 'exam_pressure', label: 'Exam Pressure', emoji: '' },
-  { key: 'bullying',      label: 'Bullying',      emoji: '️' },
-  { key: 'loneliness',    label: 'Loneliness',    emoji: '' },
-  { key: 'family_issues', label: 'Family',        emoji: '' },
-  { key: 'self_esteem',   label: 'Self-Esteem',   emoji: '' },
-  { key: 'trauma',        label: 'Trauma',        emoji: '' },
+  { key: 'all',           label: 'All Stories' },
+  { key: 'anxiety',       label: 'Anxiety' },
+  { key: 'depression',    label: 'Depression' },
+  { key: 'stress',        label: 'Stress' },
+  { key: 'exam_pressure', label: 'Exam Pressure' },
+  { key: 'bullying',      label: 'Bullying' },
+  { key: 'loneliness',    label: 'Loneliness' },
+  { key: 'family_issues', label: 'Family' },
+  { key: 'self_esteem',   label: 'Self-Esteem' },
+  { key: 'trauma',        label: 'Trauma' },
 ];
-
-
-
-
-
 
 function StoryCard({ story, onLike, onOpen }: { story: Story; onLike: (id: string) => void; onOpen: (s: Story) => void }) {
   const cat = CATEGORIES.find(c => c.key === story.category);
@@ -46,7 +41,6 @@ function StoryCard({ story, onLike, onOpen }: { story: Story; onLike: (id: strin
       >
         {cat && cat.key !== 'all' && (
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/10 border border-[#0d5d3a]/08 dark:border-white/10 text-xs font-semibold text-[#0d5d3a] dark:text-[#10b981] mb-3 w-fit">
-            <span>{cat.emoji}</span>
             <span>{cat.label}</span>
           </div>
         )}
@@ -153,7 +147,7 @@ function SubmitModal({ onClose, onSubmitted }: { onClose: () => void; onSubmitte
                         : 'bg-white dark:bg-[#1a1a1a] text-[#4a7c5d] dark:text-gray-400 border-[#0d5d3a]/12 dark:border-white/10 hover:border-[#0d5d3a]/40'
                     }`}
                   >
-                    {c.emoji} {c.label}
+                    {c.label}
                   </button>
                 ))}
               </div>
@@ -179,7 +173,7 @@ function SubmitModal({ onClose, onSubmitted }: { onClose: () => void; onSubmitte
                   <span className="text-xs text-[#4a7c5d] dark:text-gray-400">Post anonymously</span>
                 </label>
                 <span className={`text-[10px] font-semibold ${text.length < 30 ? 'text-red-400' : 'text-[#10b981]'}`}>
-                  {text.length < 30 ? `${30 - text.length} more chars needed` : ' Ready'}
+                  {text.length < 30 ? `${30 - text.length} more chars needed` : 'Ready'}
                 </span>
               </div>
             </div>
@@ -242,7 +236,7 @@ export default function CommunityWall({ userTier = 'free', onUpgradeClick }: { u
             <button key={c.key} onClick={() => setCategory(c.key)}
               className={`zen-tab-pill flex-shrink-0 ${category === c.key ? 'active' : ''}`}
               style={{ padding: '5px 12px', fontSize: 11 }}>
-              {c.emoji} {c.label}
+              {c.label}
             </button>
           ))}
         </div>
@@ -296,7 +290,7 @@ export default function CommunityWall({ userTier = 'free', onUpgradeClick }: { u
               className="w-full max-w-lg bg-white dark:bg-[#111111] rounded-3xl shadow-2xl overflow-hidden border border-[#0d5d3a]/10 dark:border-white/10">
               <div className="bg-gradient-to-br from-[#0d5d3a] to-[#1a8a5a] px-6 py-4 flex items-center justify-between">
                 <div>
-                  {(() => { const cat = CATEGORIES.find(c => c.key === openStory.category); return cat ? <span className="text-sm font-bold text-white/90">{cat.emoji} {cat.label}</span> : null; })()}
+                  {(() => { const cat = CATEGORIES.find(c => c.key === openStory.category); return cat ? <span className="text-sm font-bold text-white/90">{cat.label}</span> : null; })()}
                   <div className="text-xs text-white/60 mt-0.5">— {openStory.isAnonymous ? 'Anonymous' : openStory.author}</div>
                 </div>
                 <button onClick={() => setOpenStory(null)} className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition">

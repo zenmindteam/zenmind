@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   MessageCircle, Settings, BookMarked, BarChart2,
-  PanelLeftOpen, PanelLeftClose, Eye, EyeOff, LogOut, Menu, X, Stethoscope,
+  PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose, Eye, EyeOff, LogOut, Menu, X, Stethoscope,
   Calendar, Clock, Trash2, CheckSquare, IndianRupee, Star, Save,
   Library, BookHeart, Users2, Target, Globe2, Dumbbell, Info, Upload, ShoppingBag,
-  Search, SlidersHorizontal, Grid, HelpCircle, Bell
+  Search, SlidersHorizontal, Grid, HelpCircle, Bell, Brain, Flame
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import SidebarNav from './SidebarNav';
@@ -23,6 +23,10 @@ import WellnessGoalTracker from './WellnessGoalTracker';
 import ReadingListsUser from './ReadingListsUser';
 import WellnessProgramsUser from './WellnessProgramsUser';
 import WellnessStore from './WellnessStore';
+import CadenceDashboard from './CadenceDashboard';
+import PulseDashboard from './PulseDashboard';
+import DesktopCompanionPane from './DesktopCompanionPane';
+import MoodCheckIn from './MoodCheckIn';
 import NotificationCenter from './NotificationCenter';
 import SessionPrepCard from './SessionPrepCard';
 import PostSessionModal from './PostSessionModal';
@@ -51,12 +55,25 @@ type Me = {
   freeTherapyQuota?: number;
 };
 
-type TabKey = 'aichat' | 'therapy' | 'settings' | 'sessions' | 'chat' | 'progress' | 'community' | 'resources' | 'journal' | 'circles' | 'goals' | 'reading' | 'programs' | 'store';
+export type TabKey = 'aichat' | 'therapy' | 'settings' | 'sessions' | 'chat' | 'progress' | 'community' | 'resources' | 'journal' | 'circles' | 'goals' | 'reading' | 'programs' | 'store' | 'cadence' | 'pulse';
 
-const TAB_ICONS: Record<TabKey, string> = {
-  aichat: '', therapy: '🩺', settings: '️', sessions: '', chat: '',
-  progress: '', community: '', resources: '', journal: '',
-  circles: '', goals: '', reading: '', programs: '', store: '🛍️',
+const TAB_ICONS: Record<TabKey, React.ReactNode> = {
+  aichat: <MessageCircle className="w-5 h-5 text-[#0d5d3a]" />,
+  therapy: <Stethoscope className="w-5 h-5 text-[#0d5d3a]" />,
+  settings: <Settings className="w-5 h-5 text-[#0d5d3a]" />,
+  sessions: <Calendar className="w-5 h-5 text-[#0d5d3a]" />,
+  chat: <MessageCircle className="w-5 h-5 text-[#0d5d3a]" />,
+  progress: <BarChart2 className="w-5 h-5 text-[#0d5d3a]" />,
+  community: <Globe2 className="w-5 h-5 text-[#0d5d3a]" />,
+  resources: <Library className="w-5 h-5 text-[#0d5d3a]" />,
+  journal: <BookHeart className="w-5 h-5 text-[#0d5d3a]" />,
+  circles: <Users2 className="w-5 h-5 text-[#0d5d3a]" />,
+  goals: <Target className="w-5 h-5 text-[#0d5d3a]" />,
+  reading: <BookMarked className="w-5 h-5 text-[#0d5d3a]" />,
+  programs: <Dumbbell className="w-5 h-5 text-[#0d5d3a]" />,
+  store: <ShoppingBag className="w-5 h-5 text-[#0d5d3a]" />,
+  cadence: <CheckSquare className="w-5 h-5 text-[#0d5d3a]" />,
+  pulse: <Flame className="w-5 h-5 text-[#0d5d3a]" />,
 };
 
 const NAV_ITEMS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -69,6 +86,8 @@ const NAV_ITEMS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'journal',    label: 'Mood Journal',       icon: <BookHeart     className="w-5 h-5 flex-shrink-0" /> },
   { key: 'circles',    label: 'Peer Circles',       icon: <Users2        className="w-5 h-5 flex-shrink-0" /> },
   { key: 'goals',      label: 'My Goals',           icon: <Target        className="w-5 h-5 flex-shrink-0" /> },
+  { key: 'cadence',    label: 'Cadence Tasks',      icon: <CheckSquare   className="w-5 h-5 flex-shrink-0" /> },
+  { key: 'pulse',      label: 'Pulse Habits',       icon: <Flame         className="w-5 h-5 flex-shrink-0" /> },
   { key: 'progress',   label: 'My Progress',        icon: <BarChart2     className="w-5 h-5 flex-shrink-0" /> },
   { key: 'community',  label: 'Community',          icon: <Globe2        className="w-5 h-5 flex-shrink-0" /> },
   { key: 'sessions',   label: 'My Sessions',        icon: <Calendar      className="w-5 h-5 flex-shrink-0" /> },
@@ -96,6 +115,17 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
   useEffect(() => {
     localStorage.setItem('zm_sidebar_collapsed', String(collapsed));
   }, [collapsed]);
+
+  // Desktop companion 3rd section state (desktop only)
+  const [companionOpen, setCompanionOpen] = useState(() => {
+    const saved = localStorage.getItem('zm_companion_open');
+    return saved !== null ? saved === 'true' : true;
+  });
+  useEffect(() => {
+    localStorage.setItem('zm_companion_open', String(companionOpen));
+  }, [companionOpen]);
+
+  const [showMoodCheckIn, setShowMoodCheckIn] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [chatTherapist, setChatTherapist] = useState<any | null>(null);
 
@@ -253,6 +283,18 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
             <Settings className="w-5 h-5" />
           </button>
 
+          {/* Desktop Live Desk Companion Slide Toggle */}
+          <button
+            type="button"
+            onClick={() => setCompanionOpen(o => !o)}
+            className={`p-2.5 rounded-full transition-colors hidden xl:flex items-center justify-center ${
+              companionOpen ? 'bg-[#e6f4ea] text-[#0d5d3a]' : 'hover:bg-[#e6f4ea] text-[#0d5d3a]'
+            }`}
+            title={companionOpen ? "Collapse Sanctuary Live Desk" : "Expand Sanctuary Live Desk"}
+          >
+            {companionOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
+          </button>
+
           {/* Notifications */}
           <NotificationCenter onNavigate={(t) => navigateToTab(t as TabKey)} />
 
@@ -352,7 +394,9 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
           {/* Canvas Header */}
           <div className="px-5 py-3.5 border-b border-[#0d5d3a]/10 flex items-center justify-between flex-shrink-0 bg-white">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-xl leading-none">{TAB_ICONS[tab] || '🌿'}</span>
+              <div className="w-9 h-9 rounded-xl bg-[#0d5d3a]/08 border border-[#0d5d3a]/15 flex items-center justify-center shrink-0">
+                {TAB_ICONS[tab] || <Brain className="w-5 h-5 text-[#0d5d3a]" />}
+              </div>
               <div className="min-w-0">
                 <h1 className="text-lg font-extrabold text-[#0d5d3a] truncate tracking-tight">
                   {tab === 'sessions'  ? 'My Sessions' :
@@ -368,6 +412,8 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
                    tab === 'goals'     ? 'My Goals' :
                    tab === 'programs'  ? 'Wellness Programs' :
                    tab === 'store'     ? 'Wellness Store' :
+                   tab === 'cadence'   ? 'Cadence Tasks' :
+                   tab === 'pulse'     ? 'Pulse Habits' :
                    tab === 'settings'  ? 'Settings' :
                    loading ? 'Loading…' : `Welcome, ${me?.name?.split(' ')[0] || 'there'}!`}
                 </h1>
@@ -385,6 +431,8 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
                    tab === 'goals'     ? 'Build daily habits & streaks' :
                    tab === 'programs'  ? 'Science-backed day-by-day programs' :
                    tab === 'store'     ? 'Download free & premium wellness resources' :
+                   tab === 'cadence'   ? 'Mindful task execution, Top 3 focus & deep work' :
+                   tab === 'pulse'     ? 'Atomic habits, never zero consistency & routine cues' :
                    tab === 'settings'  ? 'Manage your account & preferences' :
                    'Your personal wellness dashboard'}
                 </p>
@@ -426,6 +474,7 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
             <div className="flex-1 overflow-hidden flex flex-col min-h-0 px-4 sm:px-6 py-4">
               <ZenChat 
                 onNavigateToTherapy={() => setTab('therapy')} 
+                onNavigateToTab={(t: string) => setTab(t as TabKey)}
                 me={me}
                 onUpgradeClick={() => { setUpgradeTarget('silver'); setShowPaymentModal(true); }}
               />
@@ -468,6 +517,14 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
             <div className="flex-1 overflow-hidden">
               <WellnessStore me={me} />
             </div>
+          ) : tab === 'cadence' ? (
+            <div className="flex-1 overflow-y-auto min-h-0 bg-[#f7fbf8]/50">
+              <CadenceDashboard />
+            </div>
+          ) : tab === 'pulse' ? (
+            <div className="flex-1 overflow-y-auto min-h-0 bg-[#f7fbf8]/50">
+              <PulseDashboard />
+            </div>
           ) : tab === 'settings' ? (
             <div className="flex-1 overflow-y-auto">
               <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6">
@@ -487,73 +544,106 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
           </div>
         </main>
 
-        {/* ── GOOGLE WORKSPACE RIGHT COMPANION TOOLBAR (EMERALD & GOLD) ── */}
-        <aside className="hidden lg:flex flex-col items-center gap-4 py-4 w-14 flex-shrink-0 bg-[#f4faf7] border-l border-[#0d5d3a]/15">
-          <button
-            type="button"
-            onClick={() => navigateToTab('aichat')}
-            className={`p-3 rounded-2xl transition-all duration-200 ${
-              tab === 'aichat'
-                ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
-                : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
-            }`}
-            title="Quick AI Assistant"
-          >
-            <MessageCircle className="w-5 h-5" />
-          </button>
+        {/* ── 3RD SECTION: DESKTOP COMPANION SLIDE (DESKTOP ONLY) ── */}
+        {companionOpen ? (
+          <DesktopCompanionPane
+            onNavigate={navigateToTab}
+            onOpenMoodCheckIn={() => setShowMoodCheckIn(true)}
+            activeTab={tab}
+            onCollapse={() => setCompanionOpen(false)}
+          />
+        ) : (
+          <aside className="hidden xl:flex flex-col items-center gap-3 py-4 w-14 flex-shrink-0 bg-[#f4faf7] border-l border-[#0d5d3a]/15">
+            <button
+              type="button"
+              onClick={() => setCompanionOpen(true)}
+              className="p-2.5 rounded-2xl hover:bg-[#e6f4ea] text-[#0d5d3a] transition-all"
+              title="Expand Sanctuary Live Desk"
+            >
+              <PanelRightOpen className="w-5 h-5" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => navigateToTab('journal')}
-            className={`p-3 rounded-2xl transition-all duration-200 ${
-              tab === 'journal'
-                ? 'bg-[#d97706] text-white shadow-md'
-                : 'text-[#d97706] hover:bg-[#fef3c7]'
-            }`}
-            title="Quick Mood Check"
-          >
-            <BookHeart className="w-5 h-5" />
-          </button>
+            <div className="w-8 h-[1px] bg-[#0d5d3a]/10 my-1" />
 
-          <button
-            type="button"
-            onClick={() => navigateToTab('therapy')}
-            className={`p-3 rounded-2xl transition-all duration-200 ${
-              tab === 'therapy'
-                ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
-                : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
-            }`}
-            title="Therapy Desk"
-          >
-            <Stethoscope className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => navigateToTab('aichat')}
+              className={`p-3 rounded-2xl transition-all duration-200 ${
+                tab === 'aichat'
+                  ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
+                  : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
+              }`}
+              title="Quick AI Assistant"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => navigateToTab('goals')}
-            className={`p-3 rounded-2xl transition-all duration-200 ${
-              tab === 'goals'
-                ? 'bg-[#d97706] text-white shadow-md'
-                : 'text-[#d97706] hover:bg-[#fef3c7]'
-            }`}
-            title="Goals & Habits"
-          >
-            <Target className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => navigateToTab('cadence')}
+              className={`p-3 rounded-2xl transition-all duration-200 ${
+                tab === 'cadence'
+                  ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
+                  : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
+              }`}
+              title="Cadence Tasks"
+            >
+              <CheckSquare className="w-5 h-5" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => navigateToTab('progress')}
-            className={`p-3 rounded-2xl transition-all duration-200 ${
-              tab === 'progress'
-                ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
-                : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
-            }`}
-            title="My Progress"
-          >
-            <BarChart2 className="w-5 h-5" />
-          </button>
-        </aside>
+            <button
+              type="button"
+              onClick={() => navigateToTab('pulse')}
+              className={`p-3 rounded-2xl transition-all duration-200 ${
+                tab === 'pulse'
+                  ? 'bg-[#d97706] text-white shadow-md'
+                  : 'text-[#d97706] hover:bg-[#fef3c7]'
+              }`}
+              title="Pulse Habits"
+            >
+              <Flame className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateToTab('journal')}
+              className={`p-3 rounded-2xl transition-all duration-200 ${
+                tab === 'journal'
+                  ? 'bg-[#d97706] text-white shadow-md'
+                  : 'text-[#d97706] hover:bg-[#fef3c7]'
+              }`}
+              title="Quick Mood Check"
+            >
+              <BookHeart className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateToTab('therapy')}
+              className={`p-3 rounded-2xl transition-all duration-200 ${
+                tab === 'therapy'
+                  ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
+                  : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
+              }`}
+              title="Therapy Desk"
+            >
+              <Stethoscope className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateToTab('progress')}
+              className={`p-3 rounded-2xl transition-all duration-200 ${
+                tab === 'progress'
+                  ? 'bg-[#0d5d3a] text-white shadow-md border-r-2 border-[#d97706]'
+                  : 'text-[#0d5d3a] hover:bg-[#e6f4ea]'
+              }`}
+              title="My Progress"
+            >
+              <BarChart2 className="w-5 h-5" />
+            </button>
+          </aside>
+        )}
       </div>
 
       {/* ── Logout Confirmation Modal ── */}
@@ -605,16 +695,23 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
         )}
       </AnimatePresence>
 
+      {/* ── Mood Check-In Modal ── */}
+      {showMoodCheckIn && (
+        <MoodCheckIn
+          onClose={() => setShowMoodCheckIn(false)}
+          onSaved={() => setShowMoodCheckIn(false)}
+        />
+      )}
 
     </div>
   );
 }
 
 /* AI CHAT */
-function AiChatPanel({ onNavigateToTherapy, me, onUpgradeClick }: { onNavigateToTherapy?: () => void, me: any, onUpgradeClick?: () => void }) {
+function AiChatPanel({ onNavigateToTherapy, onNavigateToTab, me, onUpgradeClick }: { onNavigateToTherapy?: () => void, onNavigateToTab?: (t: string) => void, me: any, onUpgradeClick?: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="h-full">
-      <ZenChat onNavigateToTherapy={onNavigateToTherapy} me={me} onUpgradeClick={onUpgradeClick} />
+      <ZenChat onNavigateToTherapy={onNavigateToTherapy} onNavigateToTab={onNavigateToTab} me={me} onUpgradeClick={onUpgradeClick} />
     </motion.div>
   );
 }
@@ -632,6 +729,39 @@ function SettingsPanel({ me, setMe, onLogout }: { me: Me | null; setMe: (v: Me |
   /* ---- Privacy state ---- */
   const [shareProgress, setShareProgress] = useState(me?.shareProgressWithTherapist ?? false);
   const [privacyBusy, setPrivacyBusy] = useState(false);
+
+  /* ---- Clear Memory State ---- */
+  const [showClearMemModal, setShowClearMemModal] = useState(false);
+  const [clearChallengeWords, setClearChallengeWords] = useState('');
+  const [typedClearPhrase, setTypedClearPhrase] = useState('');
+  const [clearingMem, setClearingMem] = useState(false);
+  const [memMsg, setMemMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [pasteWarning, setPasteWarning] = useState(false);
+
+  const WORD_POOL = ['RESET', 'ZENI', 'CALM', 'MIND', 'OCEAN', 'FOREST', 'HORIZON', 'SOLACE', 'EMBER', 'RIVER', 'SERENE', 'LOTUS', 'MEMORY', 'CLEAR'];
+
+  const openClearMemoryModal = () => {
+    const shuffled = [...WORD_POOL].sort(() => Math.random() - 0.5);
+    const phrase = shuffled.slice(0, 3).join(' ');
+    setClearChallengeWords(phrase);
+    setTypedClearPhrase('');
+    setPasteWarning(false);
+    setShowClearMemModal(true);
+  };
+
+  const executeClearMemory = async () => {
+    if (typedClearPhrase.trim().toUpperCase() !== clearChallengeWords.trim().toUpperCase()) return;
+    setClearingMem(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; deletedCount: number; message: string }>('/user-memory/all', { method: 'DELETE' });
+      setShowClearMemModal(false);
+      setMemMsg({ text: res.message || 'All memories cleared', ok: true });
+    } catch (e: any) {
+      setMemMsg({ text: e.message || 'Failed to clear memory', ok: false });
+    } finally {
+      setClearingMem(false);
+    }
+  };
 
   useEffect(() => { 
     setName(me?.name||''); 
@@ -945,6 +1075,150 @@ function SettingsPanel({ me, setMe, onLogout }: { me: Me | null; setMe: (v: Me |
           )}
         </div>
       )}
+
+      {/* Divider */}
+      <div className="border-t border-[#0d5d3a]/10 my-10" />
+
+      {/* ── AI MEMORY SECTION ── */}
+      <div className="mb-8 mt-10 border-t border-[#0d5d3a]/10 pt-8">
+        <div className="flex items-start justify-between mb-4">
+          <div>
+            <h2 className="text-[#0a2617] dark:text-gray-100 text-xl font-bold flex items-center gap-2" style={{ fontFamily: 'Syne, sans-serif' }}>
+              <Brain className="w-5 h-5 text-[#0d5d3a] dark:text-[#10b981]" />
+              Zeni AI Memory
+            </h2>
+            <p className="text-sm text-[#4a7c5d] dark:text-gray-400 mt-1 max-w-xl">
+              Zeni remembers your details, preferences, and major life events across all sessions for personalized support. You can clear all saved memory at any time.
+            </p>
+          </div>
+          {memMsg && (
+            <div className={`text-sm font-semibold max-w-xs text-right ${memMsg.ok ? 'text-[#0d5d3a] dark:text-[#10b981]' : 'text-red-600 dark:text-red-400'}`}>
+              {memMsg.text}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white dark:bg-[#111] border border-[#0d5d3a]/15 dark:border-white/10 rounded-2xl p-5 max-w-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="text-sm font-bold text-[#0a2617] dark:text-gray-100">Clear All Learned Memories</div>
+            <div className="text-xs text-[#4a7c5d] dark:text-gray-400 mt-1">
+              Permanently wipes all saved facts, preferences, vehicle details, and event timeline entries from the database.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={openClearMemoryModal}
+            className="shrink-0 px-4 py-2.5 rounded-xl border border-red-300 dark:border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 font-bold text-sm transition flex items-center gap-2 shadow-sm"
+          >
+            <Trash2 className="w-4 h-4" />
+            Clear AI Memory
+          </button>
+        </div>
+      </div>
+
+      {/* CLEAR AI MEMORY CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {showClearMemModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 16 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 16 }}
+              className="bg-white dark:bg-[#111111] rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative border border-amber-200/60 dark:border-amber-500/20"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+                <Brain size={26} />
+              </div>
+              
+              <h3 className="text-xl font-bold text-center text-[#0a2617] dark:text-white mb-2" style={{ fontFamily: 'Syne, sans-serif' }}>
+                Clear Zeni's AI Memory?
+              </h3>
+
+              <p className="text-center text-xs text-[#4a7c5d] dark:text-gray-400 mb-5">
+                This action is irreversible. All details Zeni knows about you (name, age, bike, school, favorites, and life events) will be permanently deleted from the database.
+              </p>
+
+              {/* NON-COPYABLE CHALLENGE WORDS DISPLAY */}
+              <div
+                className="bg-[#f7fbf8] dark:bg-[#1a1a1a] border border-[#0d5d3a]/20 dark:border-white/10 rounded-2xl p-4 mb-4 text-center select-none"
+                style={{
+                  userSelect: 'none',
+                  WebkitUserSelect: 'none',
+                  MozUserSelect: 'none',
+                  msUserSelect: 'none',
+                }}
+                onCopy={e => e.preventDefault()}
+                onContextMenu={e => e.preventDefault()}
+                onDragStart={e => e.preventDefault()}
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4a7c5d] dark:text-gray-400 mb-2">
+                  Verification Phrase (Cannot be copied — type manually)
+                </div>
+                <div className="flex items-center justify-center gap-2 flex-wrap pointer-events-none select-none">
+                  {clearChallengeWords.split(' ').map((w, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1 rounded-lg bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 font-mono font-bold text-sm tracking-wider border border-red-200 dark:border-red-500/30 select-none pointer-events-none"
+                    >
+                      {w}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* MANUAL INPUT */}
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-[#0a2617] dark:text-gray-300 mb-1.5">
+                  Type the exact phrase above to confirm:
+                </label>
+                <input
+                  type="text"
+                  value={typedClearPhrase}
+                  onChange={e => setTypedClearPhrase(e.target.value)}
+                  onPaste={e => {
+                    e.preventDefault();
+                    setPasteWarning(true);
+                  }}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder={clearChallengeWords}
+                  className="w-full rounded-xl border border-[#0d5d3a]/20 dark:border-white/10 bg-[#fbfdfb] dark:bg-[#1a1a1a] px-3.5 py-2.5 text-sm outline-none text-[#0a2617] dark:text-white font-mono focus:ring-2 focus:ring-red-500/30"
+                />
+                {pasteWarning && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-medium">
+                    ⚠️ Pasting is disabled. You must type the phrase manually.
+                  </p>
+                )}
+              </div>
+
+              {/* ACTIONS */}
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setShowClearMemModal(false); setPasteWarning(false); }}
+                  className="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] text-gray-700 dark:text-gray-300 font-bold text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={typedClearPhrase.trim().toUpperCase() !== clearChallengeWords.trim().toUpperCase() || clearingMem}
+                  onClick={executeClearMemory}
+                  className="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md flex items-center justify-center gap-2"
+                >
+                  {clearingMem ? 'Clearing...' : 'Permanently Clear'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Divider */}
       <div className="border-t border-[#0d5d3a]/10 my-10" />

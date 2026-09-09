@@ -7,6 +7,10 @@ import ZenSession from '../models/ZenSession.js';
 import Resource from '../models/Resource.js';
 import User from '../models/User.js';
 
+import DailyMood from '../models/DailyMood.js';
+import { generateAICompletion } from '../ai/aiProvider.js';
+import { loadUserMemoryString } from '../ai/memoryExtractor.js';
+
 const router = Router();
 router.use(requireAuth);
 
@@ -31,44 +35,27 @@ function weekWindow() {
   return { start, end };
 }
 
-async function callGroq(prompt) {
-  const apiKey = process.env.AI_API_KEY;
-  const apiUrl = process.env.AI_API_URL || 'https://api.groq.com/openai/v1';
-  const model  = process.env.AI_MODEL   || 'llama-3.1-8b-instant';
-  if (!apiKey) return null;
-
-  const res = await fetch(`${apiUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 600,
-      temperature: 0.55,
-    }),
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content?.trim() || null;
-}
-
 /* ── core generator (exported for cron too) ───────────────────────────── */
 export async function generateInsightForUser(userId) {
   const weekOf = lastSundayIST();
   const { start, end } = weekWindow();
 
   // ── 1. Mood & Journal data ────────────────────────────────────────────
-  const journalEntries = await JournalEntry.find({
-    userId,
-    createdAt: { $gte: start, $lte: end },
-  }).select('moodScore aiTags aiTone content').lean();
+  const [journalEntries, dailyMoods, userMemories] = await Promise.all([
+    JournalEntry.find({
+      userId,
+      createdAt: { $gte: start, $lte: end },
+    }).select('moodScore moodLabel aiTags aiTone aiSummary content createdAt').lean(),
+    DailyMood.find({
+      userId,
+      createdAt: { $gte: start, $lte: end },
+    }).select('score note day createdAt').sort({ createdAt: -1 }).lean(),
+    loadUserMemoryString(userId).catch(() => ''),
+  ]);
 
   const entryCount = journalEntries.length;
   const avgMood = entryCount
-    ? Math.round((journalEntries.reduce((s, e) => s + e.moodScore, 0) / entryCount) * 10) / 10
+    ? Math.round((journalEntries.reduce((s, e) => s + (e.moodScore || 3), 0) / entryCount) * 10) / 10
     : null;
 
   // Dominant tone
@@ -108,45 +95,71 @@ export async function generateInsightForUser(userId) {
   });
   const sessionSummary = { zenSessions, therapySessions: 0 };
 
-  // ── 4. Build Groq prompt ──────────────────────────────────────────────
+  // ── 4. Build Longitudinal Prompt grounded in Master Prompt ─────────────
+  const journalSnippets = journalEntries.slice(0, 5).map(e => {
+    const text = (e.aiSummary || e.content || '').slice(0, 140);
+    return `[Mood: ${e.moodScore || 'N/A'}/5, Tone: ${e.aiTone || 'neutral'}, Tags: ${(e.aiTags || []).join(',')}] "${text}"`;
+  }).join('\n');
+
+  const moodLogsSummary = (dailyMoods || []).slice(0, 5).map(m =>
+    `[Score: ${m.score}/10 on ${m.day || 'recent'}${m.note ? ` Note: "${m.note.slice(0, 80)}"` : ''}]`
+  ).join('\n');
+
   const moodDesc = avgMood
-    ? `Average mood: ${avgMood}/5 (${dominantTone} tone). Journal entries: ${entryCount}.${recurringTags.length ? ` Recurring themes: ${recurringTags.join(', ')}.` : ''}`
-    : `No journal entries this week.`;
+    ? `Average mood: ${avgMood}/5 (dominant tone: ${dominantTone}). Journal reflections written: ${entryCount}.${recurringTags.length ? ` Recurring themes: ${recurringTags.join(', ')}.` : ''}`
+    : (dailyMoods.length > 0 ? `Daily mood check-ins logged: ${dailyMoods.length}.` : `No journal or mood check-in entries logged this week yet.`);
 
   const goalDesc = totalGoals > 0
-    ? `Goals: ${totalGoals} active goals. Completed ${completedThisWeek} check-ins out of a possible ${maxPossible} (${completionRate}% completion rate).`
-    : `No wellness goals set yet.`;
+    ? `Wellness habits: ${totalGoals} active habits. Completed ${completedThisWeek}/${maxPossible} check-ins (${completionRate}% completion rate).`
+    : `No wellness goals tracked this week.`;
 
   const sessionDesc = zenSessions > 0
-    ? `Had ${zenSessions} conversation${zenSessions > 1 ? 's' : ''} with Zeni AI.`
-    : `No Zeni chat sessions this week.`;
+    ? `Completed ${zenSessions} supportive session${zenSessions > 1 ? 's' : ''} with Zeni AI.`
+    : `No AI chat sessions this week.`;
 
-  const prompt = `You are Zeni, a warm, empathetic AI wellness companion for teenagers and young adults on the ZenMind platform.
+  const prompt = `You are the Zeni Longitudinal Intelligence & Insight Engine on ZenMind.
+Analyze the user's past 7 days of mental wellness signals across journaling, mood ratings, habits, and personal memory context.
+Do NOT give generic or repetitive filler. Synthesize their actual thoughts, themes, and habits.
 
-Based on this user's past 7 days of data, generate a personalised Weekly Insight Report in EXACTLY this JSON format (no markdown, no extra text):
-
-{
-  "weekInReview": "2-3 sentence paragraph starting with 'Your week in review: ...' — summarise their overall week warmly",
-  "weNoticed": "2-3 sentence paragraph starting with 'We noticed: ...' — highlight specific patterns, trends, or behaviours observed from the data",
-  "thisTryTry": "2-3 sentence paragraph starting with 'This week, try: ...' — give 1-2 specific, actionable, gentle recommendations"
-}
-
-User's week data:
+User Context & History:
+${userMemories ? `User Life Context / Memories:\n${userMemories}\n` : ''}
+Data from this week:
 - ${moodDesc}
 - ${goalDesc}
 - ${sessionDesc}
+${journalSnippets ? `Recent Journal Reflections:\n${journalSnippets}\n` : ''}
+${moodLogsSummary ? `Recent Daily Mood Ratings:\n${moodLogsSummary}\n` : ''}
 
-Write in second person ("you"), warm non-clinical tone, encouraging, specific. Reference actual numbers from the data. If data is sparse, be gentle and encouraging about building habits.`;
+Generate a deeply personalized Weekly Insight Report in EXACTLY this JSON structure:
+{
+  "weekInReview": "Your week in review: [2-3 warm sentences acknowledging their actual reflections, feelings, or progress this week]",
+  "weNoticed": "We noticed: [2-3 sentences highlighting specific patterns, emotional trends, or habit shifts observed across their entries]",
+  "thisTryTry": "This week, try: [1-2 gentle, concrete, actionable micro-steps tailored specifically to their themes and stressors]"
+}
 
-  const raw = await callGroq(prompt);
+Write in second person ("you"). Pure JSON only without markdown or backticks.`;
+
   let aiText = {
-    weekInReview: 'Your week in review: You\'ve taken a meaningful step by showing up this week.',
-    weNoticed: 'We noticed: You\'re building consistency with your wellness journey.',
-    thisTryTry: 'This week, try: Opening Zeni daily, even for just a moment to check in.',
+    weekInReview: entryCount > 0
+      ? `Your week in review: You took time to reflect with ${entryCount} journal reflection${entryCount > 1 ? 's' : ''} and an average mood of ${avgMood || 'steady'}/5, showing meaningful commitment to your emotional well-being.`
+      : 'Your week in review: You\'ve taken a meaningful step by showing up and taking care of your wellness journey.',
+    weNoticed: recurringTags.length > 0
+      ? `We noticed: Key themes around ${recurringTags.join(' and ')} surfaced in your thoughts this week, reflecting important inner processing.`
+      : (completionRate > 0
+        ? `We noticed: You achieved a ${completionRate}% completion rate on your wellness habits, building steady consistency.`
+        : 'We noticed: Taking small, gentle moments to pause each day can create steady clarity.'),
+    thisTryTry: 'This week, try: Taking five slow, deep breaths when you feel tension, and jotting down one honest thought in your journal.',
   };
 
-  if (raw) {
-    try {
+  try {
+    const raw = await generateAICompletion({
+      systemPrompt: 'You are the Zeni Longitudinal Insight Engine. You provide deeply personalized mental health insights in strictly valid JSON format without markdown code fences.',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.5,
+      maxTokens: 600,
+    });
+
+    if (raw) {
       const match = raw.match(/\{[\s\S]*\}/);
       if (match) {
         const parsed = JSON.parse(match[0]);
@@ -156,7 +169,9 @@ Write in second person ("you"), warm non-clinical tone, encouraging, specific. R
           thisTryTry:   parsed.thisTryTry   || aiText.thisTryTry,
         };
       }
-    } catch (_) { /* keep fallback */ }
+    }
+  } catch (err) {
+    console.warn('[Insights] generateAICompletion warning:', err.message);
   }
 
   // ── 5. Surface relevant resource links ───────────────────────────────

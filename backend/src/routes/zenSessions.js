@@ -7,12 +7,12 @@ const router = Router();
 router.use(requireAuth);
 
 // ── GET /api/zen-sessions
-// List all sessions for the current user (sidebar data), newest first
+// List all sessions for the current user (sidebar data), sorted by latest activity (updatedAt) first
 router.get('/', async (req, res) => {
   try {
     const sessions = await ZenSession
       .find({ userId: req.user.id })
-      .sort({ createdAt: -1 })
+      .sort({ updatedAt: -1, createdAt: -1 })
       .limit(100)
       .select('title category messageCount moodScore createdAt updatedAt');
     res.json({ sessions });
@@ -22,19 +22,94 @@ router.get('/', async (req, res) => {
   }
 });
 
+// ── DELETE /api/zen-sessions/all
+// Delete all sessions and messages for current user
+router.delete('/all', async (req, res) => {
+  try {
+    const sessions = await ZenSession.find({ userId: req.user.id }).select('_id');
+    const sessionIds = sessions.map(s => s._id);
+    await Promise.all([
+      ZenSession.deleteMany({ userId: req.user.id }),
+      ZenMessage.deleteMany({ sessionId: { $in: sessionIds } }),
+    ]);
+    res.json({ ok: true, message: 'All conversations cleared.' });
+  } catch (err) {
+    console.error('[ZenSessions] delete all error:', err.message);
+    res.status(500).json({ error: 'Failed to clear all conversations.' });
+  }
+});
+
+// ── POST /api/zen-sessions
+// Create a new session (or ensure one exists)
+router.post('/', async (req, res) => {
+  try {
+    const { title, category } = req.body;
+    const session = await ZenSession.create({
+      userId: req.user.id,
+      title: (title || 'New Conversation').slice(0, 80),
+      category: category || 'other',
+    });
+    res.json({ ok: true, session });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to create session' });
+  }
+});
+
+// ── POST /api/zen-sessions/:id/messages
+// Record user and/or assistant messages into a session (e.g. for slash commands, forms, interactive cards)
+router.post('/:id/messages', async (req, res) => {
+  try {
+    const session = await ZenSession.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!session) return res.status(404).json({ error: 'Session not found' });
+
+    const { messages: msgsToSave } = req.body;
+    if (!Array.isArray(msgsToSave) || msgsToSave.length === 0) {
+      return res.status(400).json({ error: 'messages array required' });
+    }
+
+    const docs = msgsToSave.map(m => ({
+      sessionId: session._id,
+      role: m.role,
+      content: m.content,
+      action: m.action || null,
+      createdAt: m.createdAt ? new Date(m.createdAt) : new Date(),
+    }));
+
+    await ZenMessage.insertMany(docs);
+    await ZenSession.findByIdAndUpdate(session._id, {
+      $inc: { messageCount: docs.length },
+      $set: { updatedAt: new Date() }
+    });
+
+    res.json({ ok: true, count: docs.length });
+  } catch (err) {
+    console.error('[ZenSessions] save messages error:', err.message);
+    res.status(500).json({ error: 'Failed to record messages' });
+  }
+});
+
 // ── GET /api/zen-sessions/:id/messages
 // Load messages for a specific session (restore a past chat)
-// Returns last 60 messages; client can request older ones with ?before=<timestamp>
+// Returns all messages for session; client can request older ones with ?before=<timestamp>
 router.get('/:id/messages', async (req, res) => {
   try {
     const session = await ZenSession.findOne({ _id: req.params.id, userId: req.user.id });
     if (!session) return res.status(404).json({ error: 'Session not found' });
 
-    const before = req.query.before ? new Date(req.query.before) : new Date();
+    const query = {
+      $or: [
+        { sessionId: session._id },
+        { sessionId: String(session._id) }
+      ]
+    };
+    if (req.query.before) {
+      query.createdAt = { $lt: new Date(req.query.before) };
+    }
+    const limit = req.query.limit ? Math.min(Number(req.query.limit) || 100, 1000) : 500;
     const messages = await ZenMessage
-      .find({ sessionId: session._id, createdAt: { $lt: before } })
+      .find(query)
       .sort({ createdAt: 1 })
-      .limit(60)
+      .limit(limit)
       .select('role content action createdAt');
 
     res.json({ messages, sessionId: session._id, title: session.title, category: session.category });

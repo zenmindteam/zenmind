@@ -1,4 +1,9 @@
 @import 'tailwindcss' source(none);
 @source '../**/*.{js,ts,jsx,tsx}';
 
+/* Strictly force dark variant to never match anything — 100% light mode everywhere */
+@custom-variant dark (&:where(.never-match-dark, .never-match-dark *));
+@variant dark (&:where(.never-match-dark, .never-match-dark *));
+
 @import 'tw-animate-css';
+
