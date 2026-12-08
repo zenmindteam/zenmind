@@ -5,6 +5,38 @@ import { apiFetch } from '../api/client';
 
 const EMPTY = { name: '', role: '', bio: '', imageBase64: '', imageUrl: '', linkedinUrl: '', twitterUrl: '', profileLink: '', order: 0, isActive: true };
 
+const compressImageToDataUrl = (file: File, maxSize = 600, quality = 0.82): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.onload = () => {
+      const raw = String(reader.result || '');
+      if (file.type === 'image/svg+xml') {
+        resolve(raw);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(raw);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(raw);
+      img.src = raw;
+    };
+    reader.readAsDataURL(file);
+  });
+
 export default function TeamManagement() {
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +49,7 @@ export default function TeamManagement() {
 
   const load = async () => {
     setLoading(true);
-    try { const r = await apiFetch<any>('/admin/team'); setMembers(r.members || []); }
+    try { const r = await apiFetch<any>('/admin/team', { timeoutMs: 90000 }); setMembers(r.members || []); }
     catch (e: any) { setMsg({ text: e.message, ok: false }); }
     finally { setLoading(false); }
   };
@@ -30,23 +62,57 @@ export default function TeamManagement() {
 
   const handleImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => setForm((p: any) => ({ ...p, imageBase64: String(reader.result) }));
-    reader.readAsDataURL(f);
+    try {
+      const compressed = await compressImageToDataUrl(f);
+      setForm((p: any) => ({ ...p, imageBase64: compressed }));
+    } catch {
+      setMsg({ text: 'Could not process selected image.', ok: false });
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault(); if (!form.name || !form.role) { setMsg({ text: 'Name and Role are required', ok: false }); return; }
+    e.preventDefault();
+    if (!form.name?.trim() || !form.role?.trim()) {
+      setMsg({ text: 'Name and Role are required', ok: false });
+      return;
+    }
     setSaving(true); setMsg(null);
+    const payload = {
+      name: String(form.name || '').trim(),
+      role: String(form.role || '').trim(),
+      bio: String(form.bio || '').trim(),
+      imageBase64: form.imageBase64 || '',
+      imageUrl: String(form.imageUrl || '').trim(),
+      linkedinUrl: String(form.linkedinUrl || '').trim(),
+      twitterUrl: String(form.twitterUrl || '').trim(),
+      profileLink: String(form.profileLink || '').trim(),
+      order: Number(form.order) || 0,
+      isActive: Boolean(form.isActive),
+    };
     try {
       if (editing?._id) {
-        await apiFetch(`/admin/team/${editing._id}`, { method: 'PUT', body: JSON.stringify(form) });
+        const res = await apiFetch<{ member: any }>(`/admin/team/${editing._id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+          timeoutMs: 90000,
+        });
+        if (res?.member) {
+          setMembers(prev => prev.map(m => (m._id === res.member._id ? res.member : m)));
+        }
+        close();
         setMsg({ text: 'Member updated!', ok: true });
       } else {
-        await apiFetch('/admin/team', { method: 'POST', body: JSON.stringify(form) });
+        const res = await apiFetch<{ member: any }>('/admin/team', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+          timeoutMs: 90000,
+        });
+        if (res?.member) {
+          setMembers(prev => [...prev, res.member].sort((a, b) => (a.order || 0) - (b.order || 0)));
+        }
+        close();
         setMsg({ text: 'Member added!', ok: true });
       }
-      await load(); close();
     } catch (e: any) { setMsg({ text: e.message || 'Failed', ok: false }); }
     finally { setSaving(false); }
   };

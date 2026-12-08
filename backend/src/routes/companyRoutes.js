@@ -9,10 +9,25 @@ const router = express.Router();
    TEAM MEMBERS  (public GET, admin CRUD)
 ══════════════════════════════════════════════════════════ */
 
+function pickTeamFields(body = {}) {
+  return {
+    name: String(body.name || '').trim(),
+    role: String(body.role || '').trim(),
+    bio: String(body.bio || '').trim(),
+    imageBase64: typeof body.imageBase64 === 'string' ? body.imageBase64 : '',
+    imageUrl: String(body.imageUrl || '').trim(),
+    linkedinUrl: String(body.linkedinUrl || '').trim(),
+    twitterUrl: String(body.twitterUrl || '').trim(),
+    profileLink: String(body.profileLink || '').trim(),
+    order: Number(body.order) || 0,
+    isActive: body.isActive === undefined ? true : Boolean(body.isActive),
+  };
+}
+
 // Public: get all active team members
 router.get('/team', async (_req, res) => {
   try {
-    const members = await TeamMember.find({ isActive: true }).sort({ order: 1, createdAt: 1 });
+    const members = await TeamMember.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).lean();
     res.json({ members });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -20,7 +35,7 @@ router.get('/team', async (_req, res) => {
 // Admin: get all team members
 router.get('/admin/team', requireAdmin, async (_req, res) => {
   try {
-    const members = await TeamMember.find().sort({ order: 1, createdAt: 1 });
+    const members = await TeamMember.find().sort({ order: 1, createdAt: 1 }).lean();
     res.json({ members });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -28,7 +43,11 @@ router.get('/admin/team', requireAdmin, async (_req, res) => {
 // Admin: create team member
 router.post('/admin/team', requireAdmin, async (req, res) => {
   try {
-    const member = await TeamMember.create(req.body);
+    const data = pickTeamFields(req.body);
+    if (!data.name || !data.role) {
+      return res.status(400).json({ error: 'Name and Role are required' });
+    }
+    const member = await TeamMember.create(data);
     res.status(201).json({ member });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
@@ -36,7 +55,11 @@ router.post('/admin/team', requireAdmin, async (req, res) => {
 // Admin: update team member
 router.put('/admin/team/:id', requireAdmin, async (req, res) => {
   try {
-    const member = await TeamMember.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const data = pickTeamFields(req.body);
+    if (!data.name || !data.role) {
+      return res.status(400).json({ error: 'Name and Role are required' });
+    }
+    const member = await TeamMember.findByIdAndUpdate(req.params.id, data, { new: true });
     if (!member) return res.status(404).json({ error: 'Not found' });
     res.json({ member });
   } catch (e) { res.status(400).json({ error: e.message }); }

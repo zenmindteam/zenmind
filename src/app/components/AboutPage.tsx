@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Linkedin, Twitter, ExternalLink, Shield, ArrowRight, ChevronDown, Lock, Heart, Globe, UserCheck } from 'lucide-react';
+import { Linkedin, Twitter, ExternalLink, ArrowRight, ChevronDown, Lock, Heart, Globe, UserCheck } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { Navbar as LandingNavbar } from './landing/Navbar';
 import { Footer as LandingFooter } from './landing/Footer';
@@ -19,8 +19,8 @@ const FAQS = [
     a: 'Absolutely. Zeni natively understands English, Hindi, Hinglish, and Kannada, so you can type or talk exactly the way you communicate with friends.',
   },
   {
-    q: 'How are team members managed on this page?',
-    a: 'Our leadership directory is connected directly to the backend Admin Panel API. Administrators can publish, update, or edit team profiles in real time.',
+    q: 'How are therapists verified on ZenMind?',
+    a: 'Every therapist undergoes credential and identity verification by our clinical review team before their profile and booking calendar become visible on the platform.',
   },
 ];
 
@@ -68,7 +68,7 @@ export default function AboutPage({
               "name": m.name,
               "jobTitle": m.role,
               "description": m.bio,
-              "image": m.image
+              "image": m.image || m.imageUrl || undefined
             }))
           }
         };
@@ -343,48 +343,34 @@ export default function AboutPage({
         </div>
       </section>
 
-      {/* ── SECTION 5: LEADERSHIP DIRECTORY (STRICTLY API-DRIVEN FROM ADMIN DASHBOARD) ── */}
-      <section className="py-24 sm:py-36 bg-[#0a2617] relative border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-            <div>
-              <span className="text-[#ffebc4] text-xs font-sans tracking-[0.2em] uppercase font-bold block mb-3">
-                ✦ TEAM DIRECTORY
-              </span>
-              <h2 className="text-4xl sm:text-6xl text-white font-normal leading-tight">
-                The People Behind ZenMind
-              </h2>
-            </div>
-            <p className="text-base text-white/75 max-w-md">
-              Managed directly via your Admin Dashboard. Published members render dynamically below.
-            </p>
-          </div>
+      {/* ── SECTION 5: LEADERSHIP DIRECTORY ── */}
+      {!loading && members.length > 0 && (
+        <section className="py-24 sm:py-36 bg-[#0a2617] relative border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
 
-          {loading ? (
-            <div className="text-center py-16 text-white/60 font-sans text-sm">
-              Loading team directory...
-            </div>
-          ) : members.length === 0 ? (
-            <div className="p-8 sm:p-12 rounded-[2.5rem] bg-[#071d13] border border-white/10 max-w-2xl mx-auto text-center">
-              <Shield className="w-10 h-10 text-[#ffebc4] mx-auto mb-4" />
-              <h3 className="text-2xl text-white font-normal mb-2">
-                Admin Panel Directory Active
-              </h3>
-              <p className="text-sm text-white/70 max-w-md mx-auto leading-relaxed">
-                Founders and team members are added directly from your Admin Dashboard. Published profiles will appear here dynamically.
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+              <div>
+                <span className="text-[#ffebc4] text-xs font-sans tracking-[0.2em] uppercase font-bold block mb-3">
+                  ✦ TEAM DIRECTORY
+                </span>
+                <h2 className="text-4xl sm:text-6xl text-white font-normal leading-tight">
+                  The People Behind ZenMind
+                </h2>
+              </div>
+              <p className="text-base text-white/75 max-w-md">
+                Clinicians, engineers, and wellness advocates working together to make compassionate mental health care accessible for everyone.
               </p>
             </div>
-          ) : (
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {members.map((m: any, i: number) => (
                 <TeamCard key={m._id || i} member={m} index={i} />
               ))}
             </div>
-          )}
 
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* ── SECTION 6: INTERACTIVE FAQ ACCORDION ── */}
       <section className="py-24 sm:py-36 bg-[#071d13] border-b border-white/10">
