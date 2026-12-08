@@ -498,7 +498,7 @@ export default function Dashboard({ onLogout, prefetchedMe, initialTab }: Dashbo
               <MoodJournal me={me} />
             </div>
           ) : tab === 'circles' ? (
-            <div className="flex-1 overflow-hidden">
+            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
               <PeerCircles me={me} />
             </div>
           ) : tab === 'goals' ? (

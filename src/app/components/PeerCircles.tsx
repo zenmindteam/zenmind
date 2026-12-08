@@ -125,7 +125,7 @@ function CircleChatRoom({ circle, currentUserId, onBack, onJoin, joining }: {
   const isOwnMsg = (msg: CircleMsg) => msg.userId === currentUserId;
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col flex-1 h-full min-h-0">
       {/* Chat Header */}
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', background: 'var(--dash-sidebar-bg)', borderBottom: '2px solid var(--dash-border)', backdropFilter: 'blur(8px)' }}>
         <button onClick={onBack} style={{ padding: '6px', borderRadius: 10, border: 'none', background: 'rgba(13,93,58,0.08)', cursor: 'pointer', display: 'flex' }}>
@@ -144,7 +144,7 @@ function CircleChatRoom({ circle, currentUserId, onBack, onJoin, joining }: {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-2">
         {loading ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 120 }}>
             <Loader2 className="w-5 h-5 animate-spin" style={{ color: '#0d5d3a' }} />
@@ -189,7 +189,7 @@ function CircleChatRoom({ circle, currentUserId, onBack, onJoin, joining }: {
 
       {/* Input */}
       {circle.isJoined ? (
-        <div style={{ flexShrink: 0, borderTop: '2px solid var(--dash-border)', background: 'var(--dash-sidebar-bg)', backdropFilter: 'blur(8px)', padding: '10px 14px' }}>
+        <div className="mt-auto" style={{ flexShrink: 0, borderTop: '2px solid var(--dash-border)', background: 'var(--dash-sidebar-bg)', backdropFilter: 'blur(8px)', padding: '10px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <button onClick={() => setIsAnon(v => !v)}
               style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700, padding: '4px 10px', borderRadius: 20, border: 'none', cursor: 'pointer', background: isAnon ? 'linear-gradient(135deg,#0d5d3a,#1a8a5a)' : 'rgba(13,93,58,0.08)', color: isAnon ? 'white' : '#0d5d3a' }}>
@@ -211,7 +211,7 @@ function CircleChatRoom({ circle, currentUserId, onBack, onJoin, joining }: {
           </div>
         </div>
       ) : (
-        <div style={{ flexShrink: 0, borderTop: '2px solid var(--dash-border)', background: 'var(--dash-sidebar-bg)', padding: '12px 14px' }}>
+        <div className="mt-auto" style={{ flexShrink: 0, borderTop: '2px solid var(--dash-border)', background: 'var(--dash-sidebar-bg)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: 'rgba(13,93,58,0.06)', borderRadius: 12, padding: '12px 14px', border: '1.5px solid rgba(13,93,58,0.15)' }}>
             <div>
               <p style={{ fontSize: 13, fontWeight: 700, color: '#0a2617', marginBottom: 2 }}> You're viewing as a guest</p>
@@ -229,7 +229,8 @@ function CircleChatRoom({ circle, currentUserId, onBack, onJoin, joining }: {
 }
 
 /* ── Main PeerCircles Component ── */
-export default function PeerCircles({ userId }: { userId?: string }) {
+export default function PeerCircles({ userId, me }: { userId?: string; me?: { id?: string; _id?: string } | null }) {
+  const resolvedUserId = userId || me?.id || me?._id || '';
   const [circles, setCircles]         = useState<Circle[]>([]);
   const [loading, setLoading]         = useState(true);
   const [joining, setJoining]         = useState<string | null>(null);
@@ -255,9 +256,9 @@ export default function PeerCircles({ userId }: { userId?: string }) {
 
   if (activeCircle) {
     return (
-      <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 h-full overflow-hidden flex flex-col min-h-0">
         <CircleChatRoom
-          circle={activeCircle} currentUserId={userId || ''}
+          circle={activeCircle} currentUserId={resolvedUserId}
           onBack={() => setActiveCircle(null)}
           onJoin={async (id) => {
             setJoining(id);
@@ -279,7 +280,7 @@ export default function PeerCircles({ userId }: { userId?: string }) {
     : circles.filter(c => !circleSearch || c.name.toLowerCase().includes(circleSearch.toLowerCase()));
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col flex-1 h-full min-h-0">
       {/* Controls bar */}
       <div className="zen-controls-bar">
         <div style={{ borderRadius: 10, background: 'rgba(13,93,58,0.07)', border: '1.5px solid rgba(13,93,58,0.15)', padding: '8px 12px', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
